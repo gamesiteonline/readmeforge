@@ -5,6 +5,7 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import './styles/site.css';
+import './styles/site-sections.css';
 import './styles/posters.css';
 import App from './App';
 

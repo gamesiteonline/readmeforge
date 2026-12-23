@@ -3,6 +3,9 @@ import { CheckCircle2, CircleAlert } from 'lucide-react';
 import { createFahadProfile } from './data/fahad';
 import type { Profile, ThemeId } from './lib/types';
 import { generateReadme } from './lib/markdown';
+import { generateThemeAssets } from './lib/svgAssets';
+import { createZip } from './lib/zip';
+import { getView } from './lib/view';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Studio } from './components/Studio';
@@ -67,6 +70,8 @@ export default function App() {
   }, []);
 
   const markdown = useMemo(() => generateReadme(theme, profile), [theme, profile]);
+  const assets = useMemo(() => generateThemeAssets(theme, profile), [theme, profile]);
+  const assetBase = useMemo(() => getView(profile).assetBase, [profile]);
 
   const showToast = useCallback((message: string, tone: ToastState['tone'] = 'ok') => {
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -123,6 +128,23 @@ export default function App() {
     showToast('README.md downloaded.');
   }, [markdown, showToast]);
 
+  const handleDownloadAssets = useCallback(() => {
+    if (!assets.length) return;
+    const zip = createZip(
+      assets.map((asset) => ({ name: `assets/readme/${asset.filename}`, data: asset.svg })),
+    );
+    const blob = new Blob([zip], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `readmeforge-${theme}-svg-kit.zip`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast('SVG kit downloaded. Commit the assets/readme folder to your profile repo.');
+  }, [assets, theme, showToast]);
+
   return (
     <div className="app" id="top">
       <a className="skip-link" href="#studio">
@@ -143,6 +165,9 @@ export default function App() {
           onViewModeChange={setViewMode}
           onCopy={handleCopy}
           onDownload={handleDownload}
+          assets={assets}
+          assetBase={assetBase}
+          onDownloadAssets={handleDownloadAssets}
         />
         <ThemeGallery profile={profile} theme={theme} onSelect={handleGallerySelect} />
         <HowItWorks />

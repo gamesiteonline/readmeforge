@@ -1,10 +1,4 @@
-export type ThemeId =
-  | 'cosmic'
-  | 'brutalist'
-  | 'terminal'
-  | 'editorial'
-  | 'botanical'
-  | 'neon';
+export type ThemeId = string;
 
 export interface Project {
   id: string;
@@ -35,6 +29,8 @@ export interface Profile {
   gameSiteEnabled: boolean;
   gameSiteUrl: string;
   gameSiteTagline: string;
+  /** Optional base URL for generated SVG files. Empty means use the default raw GitHub path. */
+  assetBasePath?: string;
 }
 
 export interface ThemeMeta {

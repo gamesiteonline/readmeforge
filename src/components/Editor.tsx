@@ -103,6 +103,9 @@ export function Editor({ profile, onChange, onLoadExample }: EditorProps) {
     onChange({ projects: profile.projects.filter((project) => project.id !== id) });
   };
 
+  const assetUser = profile.username.trim().replace(/^@/, '') || 'username';
+  const defaultAssetBase = `https://raw.githubusercontent.com/${assetUser}/${assetUser}/main/assets/readme/`;
+
   return (
     <section id="studio-editor" className="editor panel" aria-labelledby="editor-title">
       <header className="editor__head">
@@ -492,6 +495,28 @@ export function Editor({ profile, onChange, onLoadExample }: EditorProps) {
           ) : (
             <p className="empty-note">The section is hidden. Turn the switch on to add it back.</p>
           )}
+        </section>
+
+        <section className="form-section" aria-labelledby="editor-assets">
+          <h4 className="form-section__title" id="editor-assets">
+            <span>07</span> README assets
+          </h4>
+          <Field
+            id="field-asset-base"
+            label="SVG base URL"
+            optional
+            hint="Layout themes point to SVG banners and cards. Commit the downloaded SVG kit to assets/readme/ in your profile repo, or enter another base URL here. Leave empty to use the default raw GitHub path."
+          >
+            <input
+              id="field-asset-base"
+              type="url"
+              value={profile.assetBasePath ?? ''}
+              onChange={(event) => onChange({ assetBasePath: event.target.value })}
+              placeholder={defaultAssetBase}
+              inputMode="url"
+              spellCheck={false}
+            />
+          </Field>
         </section>
       </div>
 

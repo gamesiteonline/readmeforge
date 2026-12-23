@@ -11,11 +11,11 @@ interface HeroProps {
 
 const TICKER_WORDS = [
   'Cosmic Void',
-  'Brutalist',
-  'Terminal',
-  'Editorial',
-  'Botanical',
-  'Neon Arcade',
+  'Blueprint',
+  'Pixel Quest',
+  'Film Noir',
+  'Solar',
+  'Neubrutalism',
   'No login',
   'No code',
   'GitHub-safe',
@@ -42,8 +42,8 @@ export function Hero({ profile, theme, onThemeChange }: HeroProps) {
             Forge a README they <em>remember.</em>
           </h1>
           <p className="hero__lead reveal reveal--2">
-            Your work already speaks. Give it a front page. Choose one of six complete worlds, write
-            your lines, and copy GitHub-ready Markdown. No code. No login.
+            Your work already speaks. Give it a front page. Choose one of {THEMES.length} complete
+            themes, write your lines, and copy GitHub-ready Markdown. No code. No login.
           </p>
           <div className="hero__actions reveal reveal--3">
             <a className="btn btn--primary btn--large" href="#studio">

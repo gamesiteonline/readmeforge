@@ -1,0 +1,393 @@
+import type { Profile } from './types';
+import { collapse } from './format';
+import { getView, type ProfileView } from './view';
+import { SYSTEM_BY_ID, type SystemThemeSpec, type ThemeFont } from './themes/system';
+
+export type AssetKind = 'banner' | 'about' | 'projects' | 'stack' | 'connect';
+
+export const ASSET_KINDS: AssetKind[] = ['banner', 'about', 'projects', 'stack', 'connect'];
+
+export interface ThemeAsset {
+  filename: string;
+  title: string;
+  svg: string;
+}
+
+/** System font stacks only. The SVG files must render on github.com without web fonts. */
+const SYSTEM_FONTS: Record<ThemeFont, string> = {
+  sans: 'Arial, Helvetica, sans-serif',
+  serif: "Georgia, 'Times New Roman', serif",
+  mono: "'Courier New', Courier, monospace",
+  display: "Impact, 'Arial Black', sans-serif",
+};
+
+const CARD_TITLES: Record<Exclude<AssetKind, 'banner'>, string> = {
+  about: 'ABOUT',
+  projects: 'SELECTED WORK',
+  stack: 'STACK',
+  connect: 'CONNECT',
+};
+
+const CARD_HEIGHTS: Record<Exclude<AssetKind, 'banner'>, number> = {
+  about: 360,
+  projects: 430,
+  stack: 420,
+  connect: 360,
+};
+
+function xml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function clip(value: unknown, max: number): string {
+  const clean = collapse(value);
+  return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
+}
+
+function wrap(value: unknown, maxChars: number, maxLines: number): string[] {
+  const words = collapse(value).split(' ').filter(Boolean);
+  const lines: string[] = [];
+  let line = '';
+  for (const word of words) {
+    if (!line) {
+      line = word;
+    } else if ((line + ' ' + word).length <= maxChars) {
+      line += ' ' + word;
+    } else {
+      lines.push(line);
+      line = word;
+    }
+    if (lines.length === maxLines) break;
+  }
+  if (lines.length < maxLines && line) lines.push(line);
+  if (lines.length > maxLines) lines.length = maxLines;
+  const used = lines.join(' ').length;
+  if (used < collapse(value).length && lines.length) {
+    lines[lines.length - 1] = clip(`${lines[lines.length - 1]}…`, maxChars);
+  }
+  return lines;
+}
+
+export function assetFileName(themeId: string, kind: AssetKind): string {
+  return `${themeId}-${kind}.svg`;
+}
+
+export function assetUrl(view: ProfileView, themeId: string, kind: AssetKind): string {
+  return `${view.assetBase}${assetFileName(themeId, kind)}`;
+}
+
+function contentX(spec: SystemThemeSpec): number {
+  if (spec.family === 'timeline') return 140;
+  if (spec.family === 'noir') return 96;
+  return 84;
+}
+
+function sprockets(width: number, y: number, color: string): string {
+  let out = '';
+  for (let x = 14; x < width - 30; x += 52) {
+    out += `<rect x="${x}" y="${y}" width="26" height="10" rx="2" fill="${color}" opacity=".42"/>`;
+  }
+  return out;
+}
+
+function frame(spec: SystemThemeSpec, width: number, height: number): string {
+  const p = spec.pack;
+  const base = `<rect width="${width}" height="${height}" fill="${p.bg}"/>`;
+  switch (spec.family) {
+    case 'blueprint':
+      return `${base}
+<defs>
+  <pattern id="bp-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M40 0H0V40" fill="none" stroke="${p.border}" stroke-width="1" opacity=".55"/>
+  </pattern>
+</defs>
+<rect width="${width}" height="${height}" fill="url(#bp-grid)"/>
+<rect x="22" y="22" width="${width - 44}" height="${height - 44}" fill="none" stroke="${p.ink}" stroke-width="1.5" opacity=".6"/>
+<path d="M22 52V22H52M${width - 52} 22H${width - 22}V52M${width - 22} ${height - 52}V${height - 22}H${width - 52}M52 ${height - 22}H22V${height - 52}" fill="none" stroke="${p.accent}" stroke-width="3"/>`;
+    case 'pixel':
+      return `${base}
+<rect x="42" y="42" width="${width - 84}" height="${height - 84}" fill="${p.panel}"/>
+<rect x="42" y="42" width="${width - 84}" height="${height - 84}" fill="none" stroke="${p.ink}" stroke-width="4"/>
+<rect x="16" y="16" width="26" height="26" fill="${p.accent}"/>
+<rect x="${width - 42}" y="16" width="26" height="26" fill="${p.accent2}"/>
+<rect x="16" y="${height - 42}" width="26" height="26" fill="${p.accent2}"/>
+<rect x="${width - 42}" y="${height - 42}" width="26" height="26" fill="${p.accent}"/>
+<rect x="${width - 160}" y="16" width="90" height="12" fill="${p.accent}"/>
+<rect x="60" y="${height - 28}" width="120" height="8" fill="${p.accent2}"/>`;
+    case 'noir':
+      return `${base}
+${sprockets(width, 8, p.muted)}
+${sprockets(width, height - 18, p.muted)}
+<rect x="22" y="22" width="${width - 44}" height="${height - 44}" fill="none" stroke="${p.ink}" stroke-width="3"/>
+<rect x="34" y="34" width="${width - 68}" height="${height - 68}" fill="none" stroke="${p.border}" stroke-width="1"/>
+<rect x="${width - 190}" y="48" width="110" height="3" fill="${p.accent}" opacity=".5"/>`;
+    case 'solar':
+      return `${base}
+<circle cx="${width - 120}" cy="10" r="190" fill="${p.accent}" opacity=".15"/>
+<circle cx="${width - 120}" cy="10" r="130" fill="none" stroke="${p.accent}" stroke-width="2" opacity=".3"/>
+<circle cx="${width - 120}" cy="10" r="80" fill="none" stroke="${p.accent2}" stroke-width="2" opacity=".35"/>
+<rect x="26" y="26" width="${width - 52}" height="${height - 52}" rx="26" fill="${p.panel}" stroke="${p.border}" stroke-width="2"/>
+<path d="M40 ${height - 54}C150 ${height - 120} 260 ${height - 36} 390 ${height - 58}" fill="none" stroke="${p.accent}" stroke-width="3" opacity=".35"/>`;
+    case 'neubrutal':
+      return `${base}
+<rect x="46" y="46" width="${width - 68}" height="${height - 68}" rx="30" fill="${p.border}"/>
+<rect x="22" y="22" width="${width - 68}" height="${height - 68}" rx="30" fill="${p.panel}" stroke="${p.border}" stroke-width="8"/>
+<rect x="${width - 210}" y="42" width="120" height="58" rx="18" fill="${p.accent}" stroke="${p.border}" stroke-width="6"/>
+<rect x="${width - 78}" y="52" width="44" height="44" rx="12" fill="${p.accent2}" stroke="${p.border}" stroke-width="6"/>`;
+    case 'split':
+      return `${base}
+<rect x="0" y="0" width="${Math.round(width * 0.38)}" height="${height}" fill="${p.panel}"/>
+<rect x="${Math.round(width * 0.38)}" y="0" width="8" height="${height}" fill="${p.accent}"/>
+<rect x="${Math.round(width * 0.38) + 8}" y="0" width="${Math.round(width * 0.12)}" height="${height}" fill="${p.accent2}" opacity=".22"/>
+<rect x="22" y="22" width="${width - 44}" height="${height - 44}" fill="none" stroke="${p.border}" stroke-width="2"/>`;
+    case 'timeline': {
+      let rail = `<rect x="92" y="60" width="5" height="${height - 120}" fill="${p.border}"/>`;
+      for (let y = 92; y < height - 40; y += 78) {
+        rail += `<circle cx="94" cy="${y}" r="12" fill="${p.accent}" stroke="${p.panel}" stroke-width="5"/>`;
+      }
+      return `${base}
+<rect x="24" y="24" width="${width - 48}" height="${height - 48}" rx="22" fill="${p.panel}" stroke="${p.border}" stroke-width="2"/>
+${rail}`;
+    }
+    case 'mosaic':
+      return `${base}
+<rect x="0" y="0" width="${Math.round(width * 0.3)}" height="${height}" fill="${p.accent}" opacity=".85"/>
+<rect x="${Math.round(width * 0.3)}" y="0" width="${Math.round(width * 0.18)}" height="${height}" fill="${p.accent2}" opacity=".65"/>
+<rect x="${Math.round(width * 0.48)}" y="0" width="${width}" height="${height}" fill="${p.panel}" opacity=".96"/>
+<rect x="22" y="22" width="${width - 44}" height="${height - 44}" rx="24" fill="${p.panel}" stroke="${p.border}" stroke-width="2"/>`;
+    case 'zine':
+      return `${base}
+<rect x="14" y="14" width="${width - 28}" height="${height - 28}" fill="none" stroke="${p.ink}" stroke-width="5"/>
+<g transform="rotate(-4 110 40)"><rect x="44" y="24" width="190" height="34" fill="${p.accent}"/></g>
+<g transform="rotate(3 ${width - 110} 40)"><rect x="${width - 230}" y="26" width="170" height="30" fill="${p.accent2}"/></g>
+<path d="M${width - 280} ${height - 54}L${width - 230} ${height - 82}L${width - 180} ${height - 52}L${width - 130} ${height - 80}L${width - 80} ${height - 50}" fill="none" stroke="${p.accent}" stroke-width="6" opacity=".8"/>`;
+    case 'minimal':
+      return `${base}
+<rect x="0" y="0" width="${width}" height="8" fill="${p.accent}"/>
+<line x1="60" y1="${height - 44}" x2="${width - 60}" y2="${height - 44}" stroke="${p.border}" stroke-width="1.5"/>
+<circle cx="${width - 78}" cy="${height - 70}" r="8" fill="${p.accent2}"/>`;
+  }
+}
+
+function titleSize(text: string): number {
+  if (text.length > 26) return 46;
+  if (text.length > 18) return 54;
+  return 64;
+}
+
+function bannerContent(view: ProfileView, spec: SystemThemeSpec, width: number): string {
+  const p = spec.pack;
+  const font = SYSTEM_FONTS[spec.pack.font];
+  const x0 = contentX(spec);
+  const handle = view.githubUsername || view.username.replace(/^@/, '') || 'yourhandle';
+  const title = clip(view.heroTitle || view.name || 'GitHub profile', 32);
+  const role = clip(view.role || 'Developer · Builder', 72);
+  const subtitle = clip(view.bio || view.closing || 'Your work, with a front page to match.', 96);
+  const maxW = width - x0 - 84;
+  return `
+<text x="${x0}" y="82" font-family="${font}" font-size="18" font-weight="700" letter-spacing="3" fill="${p.accent}">@${xml(handle)} / README</text>
+<text x="${x0}" y="162" font-family="${font}" font-size="${titleSize(title)}" font-weight="800" fill="${p.ink}">${xml(title)}</text>
+<text x="${x0}" y="214" font-family="${font}" font-size="25" font-weight="600" fill="${p.ink}" opacity=".86">${xml(role)}</text>
+<text x="${x0}" y="262" font-family="${font}" font-size="18" fill="${p.muted}">${xml(subtitle.slice(0, Math.max(24, Math.floor(maxW / 10))))}</text>`;
+}
+
+function aboutContent(view: ProfileView, spec: SystemThemeSpec, width: number): string {
+  const p = spec.pack;
+  const font = SYSTEM_FONTS[spec.pack.font];
+  const x0 = contentX(spec);
+  const maxChars = Math.max(38, Math.floor((width - x0 - 90) / 11.5));
+  const bioLines = wrap(view.bio || view.closing || 'Your work, with a front page to match.', maxChars, 2);
+  const lines: string[] = [];
+  let y = 158;
+  if (bioLines.length) {
+    for (const line of bioLines) {
+      lines.push(`<text x="${x0}" y="${y}" font-family="${font}" font-size="23" fill="${p.ink}">${xml(line)}</text>`);
+      y += 33;
+    }
+  } else {
+    y += 6;
+  }
+  if (view.role) {
+    lines.push(`<text x="${x0}" y="${y + 2}" font-family="${font}" font-size="19" font-weight="700" fill="${p.accent}">${xml(clip(view.role, Math.floor(maxChars * 1.2)))}</text>`);
+    y += 44;
+  } else {
+    y += 16;
+  }
+  const status: Array<[string, string]> = [
+    ['NOW', view.now],
+    ['NEXT', view.next],
+    ['OPEN TO', view.openTo],
+  ];
+  for (const [label, value] of status) {
+    if (!value) continue;
+    lines.push(
+      `<text x="${x0}" y="${y}" font-family="${font}" font-size="15" font-weight="700" letter-spacing="2" fill="${p.accent}">${label}</text>` +
+        `<text x="${x0 + 112}" y="${y}" font-family="${font}" font-size="18" fill="${p.ink}">${xml(clip(value, Math.floor((width - x0 - 210) / 9.5)))}</text>`,
+    );
+    y += 32;
+  }
+  if (y < 280) {
+    lines.push(`<text x="${x0}" y="${y + 6}" font-family="${font}" font-size="17" fill="${p.muted}">${xml(clip(`${view.displayName} · @${view.githubUsername || 'profile'}`, Math.floor(maxChars * 1.3)))}</text>`);
+  }
+  return lines.join('\n');
+}
+
+function projectsContent(view: ProfileView, spec: SystemThemeSpec, width: number): string {
+  const p = spec.pack;
+  const font = SYSTEM_FONTS[spec.pack.font];
+  const x0 = contentX(spec);
+  const lines: string[] = [];
+  const projects = view.projects.slice(0, 4);
+  if (!projects.length) {
+    lines.push(`<text x="${x0}" y="166" font-family="${font}" font-size="22" fill="${p.muted}">No projects yet. Add your work in ReadmeForge.</text>`);
+    return lines.join('\n');
+  }
+  let y = 160;
+  projects.forEach((project, index) => {
+    const num = String(index + 1).padStart(2, '0');
+    lines.push(
+      `<text x="${x0}" y="${y}" font-family="${font}" font-size="18" font-weight="800" fill="${p.accent}">${num}</text>` +
+        `<text x="${x0 + 48}" y="${y}" font-family="${font}" font-size="21" font-weight="800" fill="${p.ink}">${xml(clip(project.name, 44))}</text>`,
+    );
+    if (project.progress !== undefined) {
+      lines.push(
+        `<text x="${width - 88}" y="${y}" text-anchor="end" font-family="${font}" font-size="17" font-weight="700" fill="${p.accent}">${project.progress}%</text>`,
+      );
+    }
+    if (project.description) {
+      lines.push(
+        `<text x="${x0 + 48}" y="${y + 25}" font-family="${font}" font-size="16" fill="${p.muted}">${xml(clip(project.description, Math.floor((width - x0 - 190) / 8.4)))}</text>`,
+      );
+    }
+    if (project.progress !== undefined) {
+      const barW = Math.min(320, Math.max(160, Math.floor(width * 0.26)));
+      const fill = Math.round((barW * project.progress) / 100);
+      lines.push(
+        `<rect x="${x0 + 48}" y="${y + 36}" width="${barW}" height="7" fill="${p.border}" opacity=".7"/>` +
+          `<rect x="${x0 + 48}" y="${y + 36}" width="${fill}" height="7" fill="${p.accent}"/>`,
+      );
+    }
+    y += 74;
+  });
+  if (view.closing) {
+    lines.push(
+      `<text x="${x0}" y="${y + 6}" font-family="${font}" font-size="17" font-style="italic" fill="${p.muted}">${xml(clip(view.closing, Math.floor((width - x0 - 100) / 9)))}</text>`,
+    );
+  }
+  return lines.join('\n');
+}
+
+function stackContent(view: ProfileView, spec: SystemThemeSpec, width: number): string {
+  const p = spec.pack;
+  const font = SYSTEM_FONTS[spec.pack.font];
+  const x0 = contentX(spec);
+  const skills = view.skills.slice(0, 24);
+  const lines: string[] = [];
+  if (!skills.length) {
+    lines.push(`<text x="${x0}" y="166" font-family="${font}" font-size="22" fill="${p.muted}">No skills yet. Add your stack in ReadmeForge.</text>`);
+    return lines.join('\n');
+  }
+  let x = x0;
+  let y = 160;
+  let row = 0;
+  skills.forEach((skill, index) => {
+    const label = clip(skill, 22);
+    const fontPx = 15;
+    const w = Math.min(250, Math.max(84, 28 + label.length * fontPx * 0.62));
+    if (x + w > width - 84 && x > x0) {
+      x = x0;
+      y += 54;
+      row += 1;
+    }
+    if (row > 4) return;
+    const fill = index % 3 === 0 ? p.accent2 : p.accent;
+    const textFill = p.bg;
+    lines.push(
+      `<rect x="${x}" y="${y - 24}" width="${w}" height="38" rx="${spec.family === 'neubrutal' ? 19 : 6}" fill="${fill}"/>` +
+        `<text x="${x + w / 2}" y="${y + 1}" text-anchor="middle" font-family="${font}" font-size="${fontPx}" font-weight="700" fill="${textFill}">${xml(label)}</text>`,
+    );
+    x += w + 12;
+  });
+  return lines.join('\n');
+}
+
+function connectContent(view: ProfileView, spec: SystemThemeSpec, width: number): string {
+  const p = spec.pack;
+  const font = SYSTEM_FONTS[spec.pack.font];
+  const x0 = contentX(spec);
+  const rows: Array<[string, string]> = [];
+  if (view.email) rows.push(['EMAIL', view.email]);
+  if (view.website) rows.push(['WEBSITE', view.website.replace(/^https?:\/\//, '').replace(/\/$/, '')]);
+  if (view.github) rows.push(['GITHUB', view.github.replace(/^https?:\/\/(www\.)?github\.com\//, '@')]);
+  if (view.x) rows.push(['X', view.x.replace(/^https?:\/\/(www\.)?x\.com\//, '@')]);
+  if (view.linkedin) rows.push(['LINKEDIN', view.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\//, '')]);
+  if (!rows.length) {
+    rows.push(['GITHUB', view.githubUsername ? `@${view.githubUsername}` : 'Add your links in ReadmeForge']);
+  }
+  const lines: string[] = [];
+  let y = 164;
+  rows.slice(0, 5).forEach(([label, value]) => {
+    lines.push(
+      `<rect x="${x0}" y="${y - 15}" width="10" height="10" fill="${p.accent}"/>` +
+        `<text x="${x0 + 24}" y="${y}" font-family="${font}" font-size="15" font-weight="700" letter-spacing="2" fill="${p.accent}">${label}</text>` +
+        `<text x="${x0 + 150}" y="${y}" font-family="${font}" font-size="19" fill="${p.ink}">${xml(clip(value, Math.floor((width - x0 - 240) / 9)))}</text>`,
+    );
+    y += 38;
+  });
+  lines.push(
+    `<text x="${x0}" y="${y + 18}" font-family="${font}" font-size="16" fill="${p.muted}">${xml(clip(`README by ${view.displayName}`, 64))}</text>`,
+  );
+  return lines.join('\n');
+}
+
+function buildSvg(kind: AssetKind, view: ProfileView, spec: SystemThemeSpec, width: number): string {
+  const p = spec.pack;
+  const font = SYSTEM_FONTS[spec.pack.font];
+  const height = kind === 'banner' ? 320 : CARD_HEIGHTS[kind];
+  const x0 = contentX(spec);
+  const label = kind === 'banner'
+    ? `${view.displayName} banner`
+    : `${view.displayName} ${CARD_TITLES[kind].toLowerCase()} card`;
+  let body: string;
+  if (kind === 'banner') {
+    body = bannerContent(view, spec, width);
+  } else {
+    const content =
+      kind === 'about'
+        ? aboutContent(view, spec, width)
+        : kind === 'projects'
+          ? projectsContent(view, spec, width)
+          : kind === 'stack'
+            ? stackContent(view, spec, width)
+            : connectContent(view, spec, width);
+    body =
+      `<text x="${x0}" y="96" font-family="${font}" font-size="24" font-weight="800" letter-spacing="4" fill="${p.accent}">${CARD_TITLES[kind]}</text>` +
+      `<line x1="${x0}" y1="116" x2="${width - 74}" y2="116" stroke="${p.border}" stroke-width="2"/>` +
+      content;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${xml(label)}">${frame(spec, width, height)}${body}</svg>`;
+}
+
+/** Just the banner SVG, used for in-app poster previews. */
+export function generateThemeBanner(theme: string, profile: Profile): string {
+  const spec = SYSTEM_BY_ID[theme];
+  if (!spec) return '';
+  return buildSvg('banner', getView(profile), spec, 1200);
+}
+
+/** Real, standalone SVG files for the layout themes. One banner and four section cards. */
+export function generateThemeAssets(theme: string, profile: Profile): ThemeAsset[] {
+  const spec = SYSTEM_BY_ID[theme];
+  if (!spec) return [];
+  const view = getView(profile);
+  return ASSET_KINDS.map((kind) => ({
+    filename: assetFileName(spec.id, kind),
+    title: kind === 'banner' ? `${spec.name} banner` : `${spec.name} ${CARD_TITLES[kind].toLowerCase()} card`,
+    svg: buildSvg(kind, view, spec, 1200),
+  }));
+}

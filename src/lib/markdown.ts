@@ -6,8 +6,11 @@ import { generateTerminal } from './themes/terminal';
 import { generateEditorial } from './themes/editorial';
 import { generateBotanical } from './themes/botanical';
 import { generateNeon } from './themes/neon';
+import { generateSystemTheme } from './themes/layouts';
+import { SYSTEM_BY_ID } from './themes/system';
+import { THEME_IDS } from './themes/meta';
 
-const GENERATORS: Record<ThemeId, (view: ProfileView) => string> = {
+const CLASSIC_GENERATORS: Record<string, (view: ProfileView) => string> = {
   cosmic: generateCosmic,
   brutalist: generateBrutalist,
   terminal: generateTerminal,
@@ -16,15 +19,22 @@ const GENERATORS: Record<ThemeId, (view: ProfileView) => string> = {
   neon: generateNeon,
 };
 
+function generateFor(theme: ThemeId, view: ProfileView): string {
+  const system = SYSTEM_BY_ID[theme];
+  if (system) return generateSystemTheme(view, system);
+  const generator = CLASSIC_GENERATORS[theme] ?? generateCosmic;
+  return generator(view);
+}
+
 export function generateReadme(theme: ThemeId, profile: Profile): string {
-  return GENERATORS[theme](getView(profile));
+  return generateFor(theme, getView(profile));
 }
 
 export function generateAllThemes(profile: Profile): Record<ThemeId, string> {
   const view = getView(profile);
-  const result = {} as Record<ThemeId, string>;
-  for (const id of Object.keys(GENERATORS) as ThemeId[]) {
-    result[id] = GENERATORS[id](view);
+  const result: Record<ThemeId, string> = {};
+  for (const id of THEME_IDS) {
+    result[id] = generateFor(id, view);
   }
   return result;
 }

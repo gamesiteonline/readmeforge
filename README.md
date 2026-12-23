@@ -4,22 +4,81 @@ ReadmeForge is a public, single-page GitHub profile README builder. Pick a compl
 
 **Live site:** [https://gamesiteonline.github.io/readmeforge/](https://gamesiteonline.github.io/readmeforge/)
 
-Fahad Mohamed's profile is loaded as the starting example. The default Cosmic Void theme reproduces his live profile at [gamesiteonline/gamesiteonline](https://github.com/gamesiteonline/gamesiteonline).
-
+Fahad Mohamed's profile is loaded as the starting example. Cosmic Void stays the default theme and reproduces his live profile at [gamesiteonline/gamesiteonline](https://github.com/gamesiteonline/gamesiteonline).
 
 ## What is in the app
 
-- **Editor:** display name, GitHub username, big title line, role, bio, email, website, GitHub URL, optional X and LinkedIn URLs, skills, projects (name, description, link, optional progress), Now / Next / Open to lines, closing line, and the Game Site Online section.
-- **Six themes:** Cosmic Void, Brutalist, Terminal, Editorial, Botanical, and Neon Arcade. Each changes the full layout, type, and mood, not only the colors.
+- **Editor:** display name, GitHub username, big title line, role, bio, email, website, GitHub URL, optional X and LinkedIn URLs, skills, projects (name, description, link, optional progress), Now / Next / Open to lines, closing line, Game Site Online section, and the SVG asset base URL.
+- **32 complete themes:** 6 hand-built classic themes (Cosmic Void, Brutalist, Terminal, Editorial, Botanical, Neon Arcade) plus 26 layout themes built from 10 layout families and 26 palette/type packs.
+- **Layout families:** Blueprint, Pixel Quest, Film Noir, Solar, Neubrutalism, Split, Timeline, Mosaic, Zine, and Minimal. Each family changes the document structure, headings, tables, and section order, not only the colors. Every family has two or three palettes/style packs.
+- **Named themes include:** Blueprint, Blueprint Light, Pixel Quest, Pixel Dungeon, Pixel Sunset, Film Noir, Film Noir Sepia, Solar, Solar Grove, Neubrutalism, Neubrutalism Candy, Neubrutalism Mint, Split Slate, Split Paper, Split Plum, Milestone, Roadmap, Timeline Mono, Mosaic Indigo, Mosaic Clay, Mosaic Cream, Zine Riot, Zine Acid, Minimal Ink, Minimal Sage, and Minimal Night.
 - **Live preview:** updates as you type. A Markdown tab shows the raw file.
-- **Actions:** Copy README.md, Download .md, and Load Fahad's example.
+- **Actions:** Copy README.md, Download .md, Load Fahad's example, and Download SVG kit (layout themes).
 - **No storage:** the profile lives in page state only. Nothing is uploaded or tracked.
 - **No fake content:** there are no invented users, testimonials, or stats. GitHub stats come from live cards for the username you enter.
 
+## SVG image assets
 
-Generated READMEs load images from third-party services: `capsule-render.vercel.app`, `readme-typing-svg.demolab.com`, `skillicons.dev`, `img.shields.io`, GitHub readme stats, streak stats, and activity graph hosts. Cosmic Void also uses Fahad's own `hero-dark.svg` and `hero-light.svg` from his repository. If one of these services is down, that image will not show.
+CSS does not work in a GitHub README. Layout themes solve this with real SVG files that carry their visual style: thick borders, hard offset shadows, bold color blocks, rounded cards, blueprint grids, film frames, and more. The SVGs use system fonts only, so they render on github.com without web fonts.
+
+Each layout theme generates five SVG files:
+
+```text
+assets/readme/<theme>-banner.svg
+assets/readme/<theme>-about.svg
+assets/readme/<theme>-projects.svg
+assets/readme/<theme>-stack.svg
+assets/readme/<theme>-connect.svg
+```
+
+1. Pick a layout theme in the studio.
+2. Click **SVG kit** in the preview panel. The downloaded zip contains the `assets/readme/` folder with all five SVG files.
+3. Commit that folder to your profile repository (`<user>/<user>`) on branch `main`.
+4. The README points to each file by raw GitHub URL. The default base URL is:
+
+```text
+https://raw.githubusercontent.com/<user>/<user>/main/assets/readme/
+```
+
+The base URL is editable in the editor under **README assets → SVG base URL**. The preview shows the generated SVGs immediately; on GitHub they load from the committed files.
+
+Built-in image services are kept where they work: classic themes use `capsule-render`, `readme-typing-svg`, `skillicons.dev`, `img.shields.io`, and GitHub readme stats, streak, and activity cards. Layout themes use `img.shields.io`, GitHub stats and streak cards, and the generated SVG banner and section cards.
+
+## GitHub-safe output
+
+Every theme writes Markdown that renders on github.com:
+
+- No `<style>`, `<script>`, `class`, `style`, event handlers, CSS, or JavaScript.
+- Only GitHub-friendly Markdown and simple HTML (`p`, `h1`-`h3`, tables, `picture`, `img`, links, `code`).
+- Every HTML `<img>` has non-empty alt text and `loading="lazy"`.
+- Links use only `http:`, `https:`, or `mailto:`.
+- User text is escaped before it reaches the Markdown and SVG files.
+- Unknown skills become shields.io text badges instead of broken icons.
+
+The preview renders the same Markdown with `marked` and DOMPurify into a sandboxed inline iframe. The iframe has no script permission. The parent page writes the sanitized HTML and theme CSS into it.
+
+## Run locally
+
+Needs Node.js 20.19+ (or 22.12+) and npm. Tested on Node 24.
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the local Vite server on port 3000. |
+| `npm run build` | Type-check and build the static site into `dist/`. |
+| `npm run preview` | Serve the built site on port 3000. |
+| `npm test` | Run tests for Markdown safety, SVG assets, zip output, and preview rendering across every theme. |
 
 ## Deploy
 
 ReadmeForge is live at **[https://gamesiteonline.github.io/readmeforge/](https://gamesiteonline.github.io/readmeforge/)**, hosted with GitHub Pages from [gamesiteonline/readmeforge](https://github.com/gamesiteonline/readmeforge).
 
+The site is a static build. `vite.config.ts` sets `base: '/readmeforge/'` so assets load from the project subpath. On every push to `main`, `.github/workflows/deploy.yml` installs dependencies, runs the tests, builds `dist/`, and deploys it with `actions/upload-pages-artifact` and `actions/deploy-pages`. Pages uses the GitHub Actions source. The workflow needs `pages: write` and `id-token: write` permissions.
+
+To deploy to another repository, change `base` in `vite.config.ts` to `/<repo>/`, push to `main`, and set **Settings → Pages → Source** to **GitHub Actions**.

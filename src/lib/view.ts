@@ -41,6 +41,7 @@ export interface ProfileView {
   isFahad: boolean;
   mailto: string;
   hasLinks: boolean;
+  assetBase: string;
 }
 
 /** Split a role like "AI Architect · Full-Stack Developer" into typing lines. */
@@ -81,6 +82,11 @@ export function getView(profile: Profile): ProfileView {
   const displayName = name || title || (githubUsername ? `@${githubUsername}` : 'GitHub profile');
   const heroTitle = title || name || githubUsername || 'README';
   const isFahad = githubUsername.toLowerCase() === 'gamesiteonline';
+  const customAssetBase = normalizeHttpUrl(profile.assetBasePath);
+  const assetOwner = githubUsername || 'username';
+  const assetBase = customAssetBase
+    ? customAssetBase.replace(/\/+$/, '') + '/'
+    : `https://raw.githubusercontent.com/${assetOwner}/${assetOwner}/main/assets/readme/`;
 
   return {
     name,
@@ -108,6 +114,7 @@ export function getView(profile: Profile): ProfileView {
     isFahad,
     mailto: email ? `mailto:${email}` : '',
     hasLinks: Boolean(website || github || email || x || linkedin),
+    assetBase,
   };
 }
 

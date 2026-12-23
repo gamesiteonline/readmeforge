@@ -2,6 +2,8 @@ import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import type { ThemeId } from './types';
 import { getPreviewCss } from './previewCss';
+import { getSystemPreviewCss } from './themePreviewCss';
+import { SYSTEM_BY_ID } from './themes/system';
 
 const ALLOWED_TAGS = [
   'a',
@@ -133,10 +135,15 @@ export function renderPreviewHtml(markdown: string): string {
 }
 
 /** Write a fresh theme stylesheet and rendered README into the preview iframe. */
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 export function applyPreviewDocument(
   doc: Document,
   theme: ThemeId,
   markdown: string,
+  assets: Array<{ filename: string; svg: string }> = [],
 ): void {
   if (!doc.head || !doc.body) return;
 
@@ -146,11 +153,21 @@ export function applyPreviewDocument(
     style.id = 'rf-preview-style';
     doc.head.appendChild(style);
   }
-  style.textContent = getPreviewCss(theme);
+  const system = SYSTEM_BY_ID[theme];
+  style.textContent = system ? getSystemPreviewCss(system) : getPreviewCss(theme);
 
   doc.documentElement.dataset.theme = theme;
   const root = doc.getElementById('readme-root');
   if (root) {
-    root.innerHTML = renderPreviewHtml(markdown);
+    let html = renderPreviewHtml(markdown);
+    // Show the real generated SVG files in the preview. The README keeps the raw GitHub URLs.
+    for (const asset of assets) {
+      const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(asset.svg)}`;
+      html = html.replace(
+        new RegExp(`src="[^"]*${escapeRegExp(asset.filename)}"`, 'g'),
+        `src="${dataUrl}"`,
+      );
+    }
+    root.innerHTML = html;
   }
 }

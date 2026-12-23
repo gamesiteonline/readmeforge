@@ -91,7 +91,7 @@ function expectSafeMarkdown(
   }
 }
 
-describe('Fahad example across all six themes', () => {
+describe('Fahad example across every theme', () => {
   const outputs = generateAllThemes(FAHAD);
 
   for (const theme of THEME_IDS) {
@@ -135,15 +135,14 @@ describe('Fahad example across all six themes', () => {
     });
   }
 
-  it('makes six genuinely different documents', () => {
+  it('makes every theme a genuinely different document', () => {
     const unique = new Set(Object.values(outputs));
-    expect(unique.size).toBe(6);
+    expect(unique.size).toBe(THEME_IDS.length);
+    expect(THEME_IDS.length).toBeGreaterThanOrEqual(20);
     expect(outputs.cosmic.length).toBeGreaterThan(3000);
-    expect(outputs.brutalist.length).toBeGreaterThan(1500);
-    expect(outputs.terminal.length).toBeGreaterThan(1500);
-    expect(outputs.editorial.length).toBeGreaterThan(1500);
-    expect(outputs.botanical.length).toBeGreaterThan(1500);
-    expect(outputs.neon.length).toBeGreaterThan(1500);
+    for (const theme of THEME_IDS) {
+      expect(outputs[theme].length, `${theme}: output size`).toBeGreaterThan(1200);
+    }
   });
 });
 

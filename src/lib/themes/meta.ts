@@ -1,6 +1,8 @@
 import type { ThemeId, ThemeMeta } from '../types';
+import { SYSTEM_THEMES, systemThemeMeta } from './system';
 
-export const THEMES: ThemeMeta[] = [
+/** The six original hand-built themes. Cosmic Void stays first and default. */
+export const CLASSIC_THEMES: ThemeMeta[] = [
   {
     id: 'cosmic',
     name: 'Cosmic Void',
@@ -51,8 +53,14 @@ export const THEMES: ThemeMeta[] = [
   },
 ];
 
-export const THEME_BY_ID: Record<ThemeId, ThemeMeta> = Object.fromEntries(
+/** Six classic themes plus every layout-family x palette-pack theme. */
+export const THEMES: ThemeMeta[] = [
+  ...CLASSIC_THEMES,
+  ...SYSTEM_THEMES.map(systemThemeMeta),
+];
+
+export const THEME_BY_ID: Record<string, ThemeMeta> = Object.fromEntries(
   THEMES.map((theme) => [theme.id, theme]),
-) as Record<ThemeId, ThemeMeta>;
+);
 
 export const THEME_IDS: ThemeId[] = THEMES.map((theme) => theme.id);

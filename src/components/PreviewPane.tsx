@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Check, Copy, Download, GitBranch, ShieldCheck } from 'lucide-react';
 import type { ThemeId } from '../lib/types';
+import type { ThemeAsset } from '../lib/svgAssets';
 import { THEME_BY_ID } from '../lib/themes/meta';
 import { applyPreviewDocument } from '../lib/preview';
 
@@ -28,6 +29,9 @@ interface PreviewPaneProps {
   copied: boolean;
   onCopy: () => void;
   onDownload: () => void;
+  assets: ThemeAsset[];
+  assetBase: string;
+  onDownloadAssets: () => void;
 }
 
 export function PreviewPane({
@@ -39,6 +43,9 @@ export function PreviewPane({
   copied,
   onCopy,
   onDownload,
+  assets,
+  assetBase,
+  onDownloadAssets,
 }: PreviewPaneProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [frameReady, setFrameReady] = useState(false);
@@ -60,11 +67,11 @@ export function PreviewPane({
     const timer = window.setTimeout(() => {
       const doc = iframe.contentDocument;
       if (!doc) return;
-      applyPreviewDocument(doc, themeId, markdown);
+      applyPreviewDocument(doc, themeId, markdown, assets);
     }, 110);
 
     return () => window.clearTimeout(timer);
-  }, [frameReady, themeId, markdown]);
+  }, [frameReady, themeId, markdown, assets]);
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -140,6 +147,18 @@ export function PreviewPane({
             <Download size={14} aria-hidden="true" />
             Download .md
           </button>
+          {assets.length ? (
+            <button
+              type="button"
+              className="btn btn--ghost btn--small preview__assets-btn"
+              onClick={onDownloadAssets}
+              title={`Download ${assets.length} SVG files for ${themeMeta.name}`}
+              aria-label={`Download the ${assets.length} SVG image files for this theme`}
+            >
+              <Download size={14} aria-hidden="true" />
+              SVG kit
+            </button>
+          ) : null}
         </div>
       </header>
 
@@ -188,6 +207,13 @@ export function PreviewPane({
           <ShieldCheck size={13} aria-hidden="true" />
           No CSS · no scripts · no classes
         </span>
+        {assets.length ? (
+          <span className="preview__asset-info" title={assetBase}>
+            {assets.length} SVG files to commit · {assetBase.replace(/^https?:\/\//, '')}
+          </span>
+        ) : (
+          <span>Uses built-in image services</span>
+        )}
         <span>
           {stats.lines} lines · {stats.size}
         </span>

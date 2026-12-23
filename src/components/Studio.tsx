@@ -1,5 +1,6 @@
 import { Eye, LockKeyhole, Palette, PenLine } from 'lucide-react';
 import type { Profile, ThemeId } from '../lib/types';
+import type { ThemeAsset } from '../lib/svgAssets';
 import { THEMES } from '../lib/themes/meta';
 import { Editor } from './Editor';
 import { PreviewPane, type ViewMode } from './PreviewPane';
@@ -16,6 +17,9 @@ interface StudioProps {
   onViewModeChange: (mode: ViewMode) => void;
   onCopy: () => void;
   onDownload: () => void;
+  assets: ThemeAsset[];
+  assetBase: string;
+  onDownloadAssets: () => void;
 }
 
 export function Studio({
@@ -30,6 +34,9 @@ export function Studio({
   onViewModeChange,
   onCopy,
   onDownload,
+  assets,
+  assetBase,
+  onDownloadAssets,
 }: StudioProps) {
   return (
     <section id="studio" className="section studio" aria-labelledby="studio-title">
@@ -93,6 +100,9 @@ export function Studio({
             copied={copied}
             onCopy={onCopy}
             onDownload={onDownload}
+            assets={assets}
+            assetBase={assetBase}
+            onDownloadAssets={onDownloadAssets}
           />
         </div>
       </div>

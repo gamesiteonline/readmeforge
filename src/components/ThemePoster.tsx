@@ -1,5 +1,7 @@
 import type { Profile, ThemeId } from '../lib/types';
 import { getView } from '../lib/view';
+import { generateThemeBanner } from '../lib/svgAssets';
+import { SYSTEM_BY_ID } from '../lib/themes/system';
 
 function cut(text: string, max: number): string {
   const clean = text.replace(/\s+/g, ' ').trim();
@@ -163,6 +165,24 @@ export function ThemePoster({ theme, profile }: { theme: ThemeId; profile: Profi
           <span>@{handle}</span>
           <span>FIELD NOTES</span>
         </div>
+      </div>
+    );
+  }
+
+  const system = SYSTEM_BY_ID[theme];
+  if (system) {
+    const svg = generateThemeBanner(theme, profile);
+    return (
+      <div
+        className="poster poster--system"
+        style={{ background: system.pack.bg }}
+        aria-hidden="true"
+      >
+        <img
+          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
+          alt=""
+          loading="lazy"
+        />
       </div>
     );
   }

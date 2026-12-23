@@ -19,10 +19,10 @@ export function ThemeGallery({ profile, theme, onSelect }: ThemeGalleryProps) {
           eyebrow="Theme gallery"
           title={
             <>
-              Six worlds. <em>One profile.</em>
+              {THEMES.length} worlds. <em>One profile.</em>
             </>
           }
-          lead="Each theme rebuilds the whole page: new order, new type, new rhythm. Pick the one that feels like you, then shape it in the studio."
+          lead="Every theme combines a layout family with a palette and type pack, so the structure changes too. Layout themes also ship downloadable SVG banners and section cards for GitHub."
         />
 
         <div className="gallery__grid">

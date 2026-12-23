@@ -171,6 +171,56 @@ ${rail}`;
 <rect x="0" y="0" width="${width}" height="8" fill="${p.accent}"/>
 <line x1="60" y1="${height - 44}" x2="${width - 60}" y2="${height - 44}" stroke="${p.border}" stroke-width="1.5"/>
 <circle cx="${width - 78}" cy="${height - 70}" r="8" fill="${p.accent2}"/>`;
+    case 'resume':
+      return `${base}
+<rect x="0" y="0" width="18" height="${height}" fill="${p.accent}"/>
+<rect x="46" y="32" width="${width - 92}" height="${height - 64}" fill="${p.panel}" stroke="${p.border}" stroke-width="2"/>
+<rect x="64" y="48" width="150" height="10" fill="${p.accent}"/>
+<rect x="${width - 210}" y="48" width="130" height="10" fill="${p.accent2}"/>
+<line x1="64" y1="${height - 46}" x2="${width - 64}" y2="${height - 46}" stroke="${p.border}" stroke-width="1.5"/>`;
+    case 'dashboard':
+      return `${base}
+<rect x="0" y="0" width="${width}" height="96" fill="${p.panel}"/>
+<rect x="0" y="94" width="${width}" height="4" fill="${p.accent}"/>
+<rect x="${width - 250}" y="34" width="62" height="36" rx="6" fill="${p.accent}" opacity=".85"/>
+<rect x="${width - 174}" y="34" width="62" height="36" rx="6" fill="${p.accent2}" opacity=".85"/>
+<rect x="${width - 98}" y="34" width="62" height="36" rx="6" fill="${p.border}"/>
+<g stroke="${p.border}" stroke-width="1" opacity=".35"><line x1="0" y1="${Math.round(height / 2)}" x2="${width}" y2="${Math.round(height / 2)}"/><line x1="${Math.round(width / 2)}" y1="96" x2="${Math.round(width / 2)}" y2="${height}"/></g>`;
+    case 'magazine':
+      return `${base}
+<rect x="20" y="20" width="${width - 40}" height="${height - 40}" fill="none" stroke="${p.ink}" stroke-width="4"/>
+<rect x="32" y="32" width="${width - 64}" height="${height - 64}" fill="none" stroke="${p.accent}" stroke-width="1.5"/>
+<text x="${width - 56}" y="${height - 46}" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="16" letter-spacing="3" fill="${p.muted}">FEATURE</text>
+<circle cx="64" cy="${height - 64}" r="14" fill="${p.accent2}"/>`;
+    case 'ticket':
+      return `${base}
+<rect x="26" y="22" width="${width - 52}" height="${height - 44}" rx="18" fill="${p.panel}" stroke="${p.ink}" stroke-width="3"/>
+<line x1="${width - 210}" y1="22" x2="${width - 210}" y2="${height - 22}" stroke="${p.ink}" stroke-width="2" stroke-dasharray="8 8"/>
+<circle cx="26" cy="${Math.round(height / 2)}" r="14" fill="${p.bg}" stroke="${p.ink}" stroke-width="3"/>
+<circle cx="${width - 26}" cy="${Math.round(height / 2)}" r="14" fill="${p.bg}" stroke="${p.ink}" stroke-width="3"/>
+<rect x="${width - 178}" y="48" width="74" height="74" rx="10" fill="${p.accent}"/>
+<rect x="${width - 178}" y="${height - 116}" width="74" height="10" fill="${p.accent2}"/>`;
+    case 'atlas':
+      return `${base}
+<rect x="24" y="24" width="${width - 48}" height="${height - 48}" fill="none" stroke="${p.border}" stroke-width="2"/>
+<g fill="none" stroke="${p.border}" stroke-width="1.5" opacity=".6"><path d="M60 ${height - 50}C190 ${height - 140} 290 ${height - 60} 430 ${height - 130}S760 ${height - 40} 900 ${height - 110}S1080 ${height - 70} 1160 ${height - 120}"/><path d="M60 ${height - 92}C200 ${height - 170} 330 ${height - 110} 470 ${height - 175}S790 ${height - 92} 940 ${height - 160}S1090 ${height - 110} 1160 ${height - 156}"/></g>
+<circle cx="${width - 104}" cy="62" r="34" fill="none" stroke="${p.accent}" stroke-width="3"/>
+<path d="M${width - 104} 22V102M${width - 144} 62H${width - 64}" stroke="${p.accent}" stroke-width="2"/>
+<circle cx="${width - 104}" cy="62" r="4" fill="${p.accent2}"/>`;
+    case 'newspaper':
+      return `${base}
+<rect x="20" y="20" width="${width - 40}" height="${height - 40}" fill="${p.panel}" stroke="${p.ink}" stroke-width="2"/>
+<line x1="44" y1="58" x2="${width - 44}" y2="58" stroke="${p.ink}" stroke-width="4"/>
+<line x1="44" y1="66" x2="${width - 44}" y2="66" stroke="${p.ink}" stroke-width="1"/>
+<g stroke="${p.border}" stroke-width="1" opacity=".55"><line x1="${Math.round(width * 0.34)}" y1="96" x2="${Math.round(width * 0.34)}" y2="${height - 40}"/><line x1="${Math.round(width * 0.67)}" y1="96" x2="${Math.round(width * 0.67)}" y2="${height - 40}"/><line x1="44" y1="${height - 44}" x2="${width - 44}" y2="${height - 44}"/></g>
+<rect x="44" y="${height - 70}" width="120" height="8" fill="${p.accent2}"/>`;
+    case 'signal':
+      return `${base}
+<rect x="24" y="24" width="${width - 48}" height="${height - 48}" fill="none" stroke="${p.border}" stroke-width="2"/>
+<g fill="none" stroke="${p.accent}" stroke-width="3" opacity=".8"><path d="M${width - 96} 70a46 46 0 0 1 46 46"/><path d="M${width - 96} 46a70 70 0 0 1 70 70"/><path d="M${width - 96} 22a94 94 0 0 1 94 94"/></g>
+<circle cx="${width - 96}" cy="116" r="7" fill="${p.accent2}"/>
+<g fill="${p.accent2}" opacity=".7"><rect x="56" y="${height - 62}" width="10" height="22"/><rect x="74" y="${height - 78}" width="10" height="38"/><rect x="92" y="${height - 54}" width="10" height="14"/><rect x="110" y="${height - 88}" width="10" height="48"/><rect x="128" y="${height - 68}" width="10" height="28"/></g>
+<line x1="180" y1="${height - 40}" x2="${width - 56}" y2="${height - 40}" stroke="${p.border}" stroke-width="2" stroke-dasharray="4 7"/>`;
   }
 }
 

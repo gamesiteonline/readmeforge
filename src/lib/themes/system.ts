@@ -10,7 +10,56 @@ export type LayoutFamily =
   | 'timeline'
   | 'mosaic'
   | 'zine'
-  | 'minimal';
+  | 'minimal'
+  | 'resume'
+  | 'dashboard'
+  | 'magazine'
+  | 'ticket'
+  | 'atlas'
+  | 'newspaper'
+  | 'signal';
+
+export const FAMILY_LABELS: Record<string, string> = {
+  classic: 'Classic',
+  blueprint: 'Blueprint',
+  pixel: 'Pixel',
+  noir: 'Film Noir',
+  solar: 'Solar',
+  neubrutal: 'Neubrutalism',
+  split: 'Split',
+  timeline: 'Timeline',
+  mosaic: 'Mosaic',
+  zine: 'Zine',
+  minimal: 'Minimal',
+  resume: 'Resume',
+  dashboard: 'Dashboard',
+  magazine: 'Magazine',
+  ticket: 'Ticket',
+  atlas: 'Atlas',
+  newspaper: 'Newspaper',
+  signal: 'Signal',
+};
+
+export const FAMILY_ORDER: string[] = [
+  'classic',
+  'blueprint',
+  'pixel',
+  'noir',
+  'solar',
+  'neubrutal',
+  'split',
+  'timeline',
+  'mosaic',
+  'zine',
+  'minimal',
+  'resume',
+  'dashboard',
+  'magazine',
+  'ticket',
+  'atlas',
+  'newspaper',
+  'signal',
+];
 
 export type ThemeFont = 'sans' | 'serif' | 'mono' | 'display';
 
@@ -37,6 +86,8 @@ export interface SystemThemeSpec {
   blurb: string;
   family: LayoutFamily;
   pack: StylePack;
+  /** Position inside the family. Each value selects a different document structure. */
+  variant: number;
 }
 
 function pack(
@@ -82,6 +133,34 @@ export const STYLE_PACKS: Record<string, StylePack> = {
   'mn-ink': pack('mn-ink', 'serif', false, '#ffffff', '#fafafa', '#111111', '#0b5fff', '#111111', '#6b7280', '#d1d5db'),
   'mn-sage': pack('mn-sage', 'serif', false, '#f7f6f0', '#ffffff', '#26332a', '#5b7f62', '#b06b4f', '#74816f', '#d9d7cc'),
   'mn-night': pack('mn-night', 'serif', true, '#0d0f11', '#15191d', '#f2f4f3', '#ffb86b', '#f2f4f3', '#94a3a0', '#2b3338'),
+  'rs-rust': pack('rs-rust', 'sans', false, '#f7f4ee', '#ffffff', '#1f2933', '#b45309', '#0f766e', '#6b7280', '#ddd6c8'),
+  'rs-mono': pack('rs-mono', 'serif', false, '#ffffff', '#f7f7f5', '#111111', '#111111', '#b91c1c', '#6b7280', '#d4d4d4'),
+  'rs-slate': pack('rs-slate', 'sans', true, '#0f1720', '#182230', '#eef2f6', '#7dd3fc', '#fbbf24', '#94a3b8', '#2c3a4a'),
+  'rs-sage': pack('rs-sage', 'sans', false, '#f3f7f1', '#ffffff', '#1f3326', '#3f7d58', '#c2410c', '#6b7f70', '#cfdccf'),
+  'db-navy': pack('db-navy', 'sans', true, '#0a1020', '#121b33', '#eef4ff', '#4ade80', '#60a5fa', '#94a3b8', '#27365c'),
+  'db-slate': pack('db-slate', 'mono', true, '#111418', '#1a2028', '#f1f5f9', '#f59e0b', '#38bdf8', '#94a3b8', '#334155'),
+  'db-amber': pack('db-amber', 'sans', false, '#fff8e8', '#ffffff', '#2c1c08', '#d97706', '#2563eb', '#7c6a52', '#ecd6ac'),
+  'db-mint': pack('db-mint', 'sans', false, '#edfdf7', '#ffffff', '#062a20', '#059669', '#7c3aed', '#587a70', '#b5e3d3'),
+  'mg-bloom': pack('mg-bloom', 'serif', false, '#fbf1f4', '#fffafc', '#2b1520', '#be185d', '#0e7490', '#7c5b69', '#eccfda'),
+  'mg-night': pack('mg-night', 'serif', true, '#141018', '#1e1824', '#f6eef8', '#f0abfc', '#fbbf24', '#b3a2ba', '#3b2f47'),
+  'mg-press': pack('mg-press', 'serif', false, '#f4f4f2', '#ffffff', '#141414', '#c2410c', '#111111', '#6b6b6b', '#d6d6d2'),
+  'mg-olive': pack('mg-olive', 'serif', false, '#f6f5e8', '#fffef7', '#26301b', '#657a2c', '#b45309', '#77806a', '#d6d8bd'),
+  'tk-night': pack('tk-night', 'sans', true, '#15102b', '#211944', '#faf5ff', '#f472b6', '#fbbf24', '#a79bc7', '#443674'),
+  'tk-pass': pack('tk-pass', 'sans', false, '#fdf3e3', '#fffdf8', '#332012', '#dc2626', '#0f766e', '#876f5c', '#ebd3b4'),
+  'tk-sky': pack('tk-sky', 'sans', false, '#edf7ff', '#ffffff', '#0f2740', '#0284c7', '#f97316', '#5e7488', '#bfd9ee'),
+  'tk-jade': pack('tk-jade', 'sans', true, '#0b211b', '#123128', '#effff8', '#34d399', '#fde047', '#8fb9a8', '#255748'),
+  'at-sand': pack('at-sand', 'serif', false, '#f4ead6', '#fffaf0', '#332617', '#a16207', '#0f766e', '#8a765d', '#dcc8a6'),
+  'at-night': pack('at-night', 'serif', true, '#0f1a1c', '#18282b', '#f0f7f4', '#5eead4', '#fbbf24', '#93b0aa', '#2c4649'),
+  'at-ember': pack('at-ember', 'serif', true, '#201310', '#2e1c16', '#fff1e8', '#fb923c', '#f87171', '#bfa094', '#57362b'),
+  'at-moss': pack('at-moss', 'serif', false, '#eef3e4', '#ffffff', '#1f2d17', '#4d7c0f', '#b45309', '#6e7c61', '#cbd7b8'),
+  'np-ink': pack('np-ink', 'serif', false, '#f4f1e8', '#fffdf7', '#121212', '#111111', '#9f1239', '#5f5b53', '#d5d0c5'),
+  'np-night': pack('np-night', 'serif', true, '#121212', '#1c1c1c', '#f2efe6', '#f2efe6', '#facc15', '#b3afa5', '#3d3b36'),
+  'np-wire': pack('np-wire', 'serif', false, '#f7f7f7', '#ffffff', '#0f0f0f', '#1d4ed8', '#b91c1c', '#6b7280', '#d4d4d4'),
+  'np-sepia': pack('np-sepia', 'serif', false, '#eadfca', '#f8f0df', '#2c2116', '#7c2d12', '#3f6212', '#766650', '#c9b594'),
+  'sg-radio': pack('sg-radio', 'mono', true, '#081c15', '#0f2a21', '#edfff5', '#f43f5e', '#fde047', '#8cb5a6', '#245a46'),
+  'sg-tape': pack('sg-tape', 'mono', false, '#f4f0e6', '#fffdf7', '#201a14', '#c2410c', '#1d4ed8', '#7a6c5c', '#d9cdb9'),
+  'sg-night': pack('sg-night', 'sans', true, '#0d0f24', '#171b3a', '#eef0ff', '#a78bfa', '#22d3ee', '#9ea3c8', '#333a72'),
+  'sg-mint': pack('sg-mint', 'sans', false, '#eefcf6', '#ffffff', '#083329', '#0d9488', '#db2777', '#5a8076', '#b8e3d6'),
 };
 
 type Row = [id: string, name: string, family: LayoutFamily, packId: string, tag: string, blurb: string];
@@ -113,16 +192,51 @@ const ROWS: Row[] = [
   ['minimal-ink', 'Minimal Ink', 'minimal', 'mn-ink', 'Quiet white & blue', 'A calm, almost silent page with serif headings, a single blue accent, generous space and nothing extra.'],
   ['minimal-sage', 'Minimal Sage', 'minimal', 'mn-sage', 'Soft sage journal', 'A gentle journal-like minimal theme in sage and clay, with simple sections and clear typographic rhythm.'],
   ['minimal-night', 'Minimal Night', 'minimal', 'mn-night', 'Dark editorial quiet', 'A dark, quiet editorial page in charcoal and warm grey with one amber accent and simple, focused sections.'],
+  ['resume-rust', 'Resume', 'resume', 'rs-rust', 'Classic one-page CV', 'A clean paper resume with a title block, impact table and a calm, recruiter-friendly reading order.'],
+  ['resume-mono', 'Resume Mono', 'resume', 'rs-mono', 'Typography-first CV', 'A sharp black-and-white CV that opens on a snapshot table, then lists selected work as numbered proof.'],
+  ['resume-slate', 'Resume Slate', 'resume', 'rs-slate', 'Dark career brief', 'A slate-dark career brief with a compact summary, proof list, skills and a clear availability panel.'],
+  ['resume-sage', 'Resume Sage', 'resume', 'rs-sage', 'Calm skills dossier', 'A soft sage dossier that leads with a quick profile card and a focused index of work and skills.'],
+  ['pulse', 'Pulse', 'dashboard', 'db-navy', 'Live ops board', 'A navy operations board that puts live metrics and status first, then systems, story and stack.'],
+  ['pulse-slate', 'Pulse Slate', 'dashboard', 'db-slate', 'Signal scorecard', 'A slate scorecard with builds up front, a status feed and metrics placed like a weekly report.'],
+  ['pulse-amber', 'Pulse Amber', 'dashboard', 'db-amber', 'Daylight command deck', 'A bright amber command deck that opens on key signals, live builds and a clean on-deck panel.'],
+  ['pulse-mint', 'Pulse Mint', 'dashboard', 'db-mint', 'Personal analytics', 'A mint analytics page that pairs a short story with activity metrics, output and a status feed.'],
+  ['cover-story', 'Cover Story', 'magazine', 'mg-bloom', 'Feature magazine', 'A rose-paper magazine cover with a masthead, lead feature, works cited and a tidy contents panel.'],
+  ['cover-story-night', 'Cover Story Night', 'magazine', 'mg-night', 'After-hours interview', 'A dark magazine spread built as a Q&A interview, with pull quotes and a works-cited list.'],
+  ['cover-story-press', 'Cover Story Press', 'magazine', 'mg-press', 'Print contents page', 'A newsprint contents page with numbered departments, short entries and a clean contributor list.'],
+  ['cover-story-olive', 'Cover Story Olive', 'magazine', 'mg-olive', 'Photo essay issue', 'An olive photo-essay issue with plate captions, a curator statement and a quiet colophon.'],
+  ['boarding-pass', 'Boarding Pass', 'ticket', 'tk-night', 'Night flight pass', 'A midnight boarding pass with passenger details, an itinerary table and a clear gate panel.'],
+  ['backstage-pass', 'Backstage Pass', 'ticket', 'tk-pass', 'All-access credentials', 'A warm paper backstage pass that opens on the lineup, then credentials, access and schedule.'],
+  ['festival-pass', 'Festival Pass', 'ticket', 'tk-jade', 'Lineup programme', 'A jade festival pass with a day-by-day programme table, all-access list and gate times.'],
+  ['day-pass', 'Day Pass', 'ticket', 'tk-sky', 'Wristband schedule', 'A sky-blue day pass that walks through day one, day two, gates and the all-access list.'],
+  ['field-atlas', 'Field Atlas', 'atlas', 'at-sand', 'Expedition field guide', 'A sand-paper field guide with coordinates, specimen cards, a weather panel and a trailhead address.'],
+  ['field-atlas-night', 'Field Atlas Night', 'atlas', 'at-night', 'Night expedition log', 'A dark teal expedition log with numbered entries, base camp notes and a packed field kit.'],
+  ['field-atlas-ember', 'Field Atlas Ember', 'atlas', 'at-ember', 'Desert route index', 'An ember-dark route index that puts places first, then field notes, routes and a map legend.'],
+  ['field-atlas-moss', 'Field Atlas Moss', 'atlas', 'at-moss', 'Map legend notebook', 'A moss-green notebook that opens on a map legend table and follows with routes and field notes.'],
+  ['broadsheet', 'Broadsheet', 'newspaper', 'np-ink', 'Front-page feature', 'An ink-and-paper front page with a masthead, dateline, top stories table and classifieds.'],
+  ['broadsheet-night', 'Broadsheet Night', 'newspaper', 'np-night', 'Late edition', 'A dark late edition with an urgent masthead, a story index, top stories and a letters panel.'],
+  ['broadsheet-wire', 'Broadsheet Wire', 'newspaper', 'np-wire', 'Column and dispatch', 'A crisp wire-service page with an editor column, dispatch list and a compact newsroom box.'],
+  ['broadsheet-sepia', 'Broadsheet Sepia', 'newspaper', 'np-sepia', 'Archive broadsheet', 'A sepia archive page with an inside guide, feature stories and a letters to the editor block.'],
+  ['signal', 'Signal', 'signal', 'sg-radio', 'Late-night transmission', 'A shortwave radio log with a frequency dial table, now broadcasting, programming and tune-in links.'],
+  ['signal-tape', 'Signal Tape', 'signal', 'sg-tape', 'Show playlist log', 'A paper tape playlist that leads with on-air status, spins as a numbered log and a request line.'],
+  ['signal-night', 'Signal Night', 'signal', 'sg-night', 'Broadcast schedule', 'An indigo broadcast schedule with a slot table, host notes, signal strength and channels.'],
+  ['signal-mint', 'Signal Mint', 'signal', 'sg-mint', 'Field notes on air', 'A mint field log that opens with on-air notes, signal strength, transmissions and channels.'],
 ];
 
-export const SYSTEM_THEMES: SystemThemeSpec[] = ROWS.map(([id, name, family, packId, tag, blurb]) => ({
-  id,
-  name,
-  family,
-  tag,
-  blurb,
-  pack: STYLE_PACKS[packId],
-}));
+const familyCounts = new Map<string, number>();
+
+export const SYSTEM_THEMES: SystemThemeSpec[] = ROWS.map(([id, name, family, packId, tag, blurb]) => {
+  const variant = familyCounts.get(family) ?? 0;
+  familyCounts.set(family, variant + 1);
+  return {
+    id,
+    name,
+    family,
+    tag,
+    blurb,
+    variant,
+    pack: STYLE_PACKS[packId],
+  };
+});
 
 export const SYSTEM_BY_ID: Record<string, SystemThemeSpec> = Object.fromEntries(
   SYSTEM_THEMES.map((theme) => [theme.id, theme]),

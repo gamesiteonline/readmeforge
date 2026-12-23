@@ -1,7 +1,9 @@
-import { Eye, LockKeyhole, Palette, PenLine } from 'lucide-react';
+import { useDeferredValue, useMemo, useState } from 'react';
+import { Eye, LockKeyhole, Palette, PenLine, Search } from 'lucide-react';
 import type { Profile, ThemeId } from '../lib/types';
 import type { ThemeAsset } from '../lib/svgAssets';
 import { THEMES } from '../lib/themes/meta';
+import { FAMILY_LABELS, FAMILY_ORDER, SYSTEM_BY_ID } from '../lib/themes/system';
 import { Editor } from './Editor';
 import { PreviewPane, type ViewMode } from './PreviewPane';
 
@@ -22,6 +24,10 @@ interface StudioProps {
   onDownloadAssets: () => void;
 }
 
+function familyOf(themeId: ThemeId): string {
+  return SYSTEM_BY_ID[themeId]?.family ?? 'classic';
+}
+
 export function Studio({
   profile,
   theme,
@@ -38,6 +44,32 @@ export function Studio({
   assetBase,
   onDownloadAssets,
 }: StudioProps) {
+  const [query, setQuery] = useState('');
+  const [family, setFamily] = useState('all');
+  const deferredQuery = useDeferredValue(query);
+
+  const families = useMemo(
+    () =>
+      FAMILY_ORDER.map((id) => ({
+        id,
+        label: FAMILY_LABELS[id] ?? id,
+        count: THEMES.filter((item) => familyOf(item.id) === id).length,
+      })).filter((entry) => entry.count > 0),
+    [],
+  );
+
+  const filtered = useMemo(() => {
+    const q = deferredQuery.trim().toLowerCase();
+    return THEMES.filter((item) => {
+      const itemFamily = familyOf(item.id);
+      if (family !== 'all' && itemFamily !== family) return false;
+      if (!q) return true;
+      return `${item.name} ${item.tag} ${item.blurb} ${FAMILY_LABELS[itemFamily] ?? itemFamily}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [deferredQuery, family]);
+
   return (
     <section id="studio" className="section studio" aria-labelledby="studio-title">
       <div className="container container--wide">
@@ -62,31 +94,75 @@ export function Studio({
         </div>
 
         <div className="theme-dock" role="group" aria-label="Theme picker">
-          <span className="theme-dock__label">
-            <Palette size={14} aria-hidden="true" />
-            Theme
-          </span>
-          <div className="theme-dock__chips">
-            {THEMES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`theme-chip${theme === item.id ? ' is-active' : ''}`}
-                onClick={() => onThemeChange(item.id)}
-                aria-pressed={theme === item.id}
-                title={item.tag}
-              >
-                <span
-                  className="theme-chip__swatch"
-                  aria-hidden="true"
-                  style={{
-                    background: `linear-gradient(135deg, ${item.palette[0]} 0 34%, ${item.palette[1]} 34% 67%, ${item.palette[2]} 67%)`,
-                  }}
-                />
-                {item.name}
-              </button>
-            ))}
+          <div className="theme-dock__top">
+            <span className="theme-dock__label">
+              <Palette size={14} aria-hidden="true" />
+              Theme
+            </span>
+            <label className="theme-dock__search">
+              <Search size={14} aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={`Search ${THEMES.length} themes...`}
+                aria-label="Search themes"
+              />
+            </label>
+            <select
+              className="theme-dock__family"
+              value={family}
+              onChange={(event) => setFamily(event.target.value)}
+              aria-label="Filter themes by layout family"
+            >
+              <option value="all">All families ({THEMES.length})</option>
+              {families.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.label} ({entry.count})
+                </option>
+              ))}
+            </select>
+            <span className="theme-dock__count" role="status">
+              {filtered.length} shown
+            </span>
           </div>
+
+          {filtered.length ? (
+            <div className="theme-dock__chips">
+              {filtered.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`theme-chip${theme === item.id ? ' is-active' : ''}`}
+                  onClick={() => onThemeChange(item.id)}
+                  aria-pressed={theme === item.id}
+                  title={`${FAMILY_LABELS[familyOf(item.id)] ?? item.id} · ${item.tag}`}
+                >
+                  <span
+                    className="theme-chip__swatch"
+                    aria-hidden="true"
+                    style={{
+                      background: `linear-gradient(135deg, ${item.palette[0]} 0 34%, ${item.palette[1]} 34% 67%, ${item.palette[2]} 67%)`,
+                    }}
+                  />
+                  {item.name}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="theme-dock__empty">
+              No themes match that search.{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setFamily('all');
+                }}
+              >
+                Show all themes
+              </button>
+            </p>
+          )}
         </div>
 
         <div className="workspace">

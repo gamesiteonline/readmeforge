@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createFahadProfile } from '../data/fahad';
 import { generateAllThemes, generateReadme } from './markdown';
 import { THEME_IDS } from './themes/meta';
+import { SYSTEM_THEMES } from './themes/system';
 import type { Profile, ThemeId } from './types';
 
 const FAHAD = createFahadProfile();
@@ -138,10 +139,33 @@ describe('Fahad example across every theme', () => {
   it('makes every theme a genuinely different document', () => {
     const unique = new Set(Object.values(outputs));
     expect(unique.size).toBe(THEME_IDS.length);
-    expect(THEME_IDS.length).toBeGreaterThanOrEqual(20);
+    expect(THEME_IDS.length).toBeGreaterThanOrEqual(60);
     expect(outputs.cosmic.length).toBeGreaterThan(3000);
     for (const theme of THEME_IDS) {
       expect(outputs[theme].length, `${theme}: output size`).toBeGreaterThan(1200);
+    }
+  });
+});
+
+describe('family variants', () => {
+  it('gives every theme in the same family a different document structure', () => {
+    const outputs = generateAllThemes(FAHAD);
+    const groups = new Map<string, string[]>();
+    for (const spec of SYSTEM_THEMES) {
+      const family = groups.get(spec.family) ?? [];
+      family.push(spec.id);
+      groups.set(spec.family, family);
+    }
+    expect(groups.size).toBeGreaterThanOrEqual(17);
+    for (const [family, ids] of groups) {
+      const headingShapes = ids.map((id) =>
+        outputs[id]
+          .split('\n')
+          .filter((line) => /^#{2,3} /.test(line) || line.startsWith('| '))
+          .slice(0, 40)
+          .join('|'),
+      );
+      expect(new Set(headingShapes).size, `${family}: distinct structures`).toBe(ids.length);
     }
   });
 });

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Profile, ThemeId } from '../lib/types';
 import { getView } from '../lib/view';
 import { generateThemeBanner } from '../lib/svgAssets';
@@ -33,7 +34,7 @@ function Sprig({ side }: { side: 'left' | 'right' }) {
   );
 }
 
-export function ThemePoster({ theme, profile }: { theme: ThemeId; profile: Profile }) {
+function ThemePosterBase({ theme, profile }: { theme: ThemeId; profile: Profile }) {
   const view = getView(profile);
   const title = cut(view.heroTitle, theme === 'brutalist' ? 11 : 18);
   const role = cut(view.role || 'Developer · Builder', 56);
@@ -212,3 +213,6 @@ export function ThemePoster({ theme, profile }: { theme: ThemeId; profile: Profi
     </div>
   );
 }
+
+/** Memoized so gallery search and filter changes do not redraw every poster SVG. */
+export const ThemePoster = memo(ThemePosterBase);

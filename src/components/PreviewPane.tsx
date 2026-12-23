@@ -1,0 +1,197 @@
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Check, Copy, Download, GitBranch, ShieldCheck } from 'lucide-react';
+import type { ThemeId } from '../lib/types';
+import { THEME_BY_ID } from '../lib/themes/meta';
+import { applyPreviewDocument } from '../lib/preview';
+
+export type ViewMode = 'preview' | 'markdown';
+
+/** Inline sandbox shell; the parent writes the sanitized README and theme CSS into it. */
+const PREVIEW_SHELL = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>README preview</title>
+  </head>
+  <body>
+    <main id="readme-root" class="readme"></main>
+  </body>
+</html>`;
+
+interface PreviewPaneProps {
+  themeId: ThemeId;
+  markdown: string;
+  username: string;
+  viewMode: ViewMode;
+  onViewModeChange: (mode: ViewMode) => void;
+  copied: boolean;
+  onCopy: () => void;
+  onDownload: () => void;
+}
+
+export function PreviewPane({
+  themeId,
+  markdown,
+  username,
+  viewMode,
+  onViewModeChange,
+  copied,
+  onCopy,
+  onDownload,
+}: PreviewPaneProps) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [frameReady, setFrameReady] = useState(false);
+  const themeMeta = THEME_BY_ID[themeId];
+
+  const stats = useMemo(() => {
+    const bytes = new TextEncoder().encode(markdown).length;
+    return {
+      lines: markdown.split('\n').length,
+      size: bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`,
+    };
+  }, [markdown]);
+
+  useEffect(() => {
+    if (!frameReady) return;
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    const timer = window.setTimeout(() => {
+      const doc = iframe.contentDocument;
+      if (!doc) return;
+      applyPreviewDocument(doc, themeId, markdown);
+    }, 110);
+
+    return () => window.clearTimeout(timer);
+  }, [frameReady, themeId, markdown]);
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const next: ViewMode = viewMode === 'preview' ? 'markdown' : 'preview';
+    onViewModeChange(next);
+    window.requestAnimationFrame(() => {
+      document.getElementById(`preview-tab-${next}`)?.focus();
+    });
+  };
+
+  const cleanUsername = username.trim().replace(/^@/, '') || 'username';
+
+  return (
+    <section id="studio-preview" className="preview panel" aria-labelledby="preview-title">
+      <header className="preview__head">
+        <div className="preview__meta">
+          <span className="preview__live" id="preview-title">
+            <span className="pulse-dot" aria-hidden="true" />
+            Live preview
+          </span>
+          <span className="preview__theme">{themeMeta.name}</span>
+        </div>
+
+        <div
+          className="segmented"
+          role="tablist"
+          aria-label="Preview mode"
+          onKeyDown={handleTabKeyDown}
+        >
+          <button
+            type="button"
+            role="tab"
+            id="preview-tab-preview"
+            aria-selected={viewMode === 'preview'}
+            aria-controls="preview-panel-preview"
+            tabIndex={viewMode === 'preview' ? 0 : -1}
+            className={viewMode === 'preview' ? 'is-active' : ''}
+            onClick={() => onViewModeChange('preview')}
+          >
+            Preview
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="preview-tab-markdown"
+            aria-selected={viewMode === 'markdown'}
+            aria-controls="preview-panel-markdown"
+            tabIndex={viewMode === 'markdown' ? 0 : -1}
+            className={viewMode === 'markdown' ? 'is-active' : ''}
+            onClick={() => onViewModeChange('markdown')}
+          >
+            Markdown
+          </button>
+        </div>
+
+        <div className="preview__actions">
+          <button
+            type="button"
+            className="btn btn--primary btn--small preview__copy"
+            onClick={onCopy}
+            aria-label="Copy README.md to clipboard"
+          >
+            {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+            {copied ? 'Copied!' : 'Copy README.md'}
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost btn--small preview__download"
+            onClick={onDownload}
+            aria-label="Download README.md"
+          >
+            <Download size={14} aria-hidden="true" />
+            Download .md
+          </button>
+        </div>
+      </header>
+
+      <div className="preview__window">
+        <div className="window-bar" aria-hidden="true">
+          <span className="window-dots"><i /><i /><i /></span>
+          <span className="window-path">
+            <GitBranch size={12} />
+            github.com/<strong>{cleanUsername}</strong>/README.md
+          </span>
+          <span className="window-badge">GitHub-safe</span>
+        </div>
+
+        <div className="preview__stage">
+          <div
+            className="preview__frame"
+            id="preview-panel-preview"
+            role="tabpanel"
+            aria-labelledby="preview-tab-preview"
+            hidden={viewMode !== 'preview'}
+          >
+            <iframe
+              ref={iframeRef}
+              title={`Live preview of the ${themeMeta.name} README`}
+              srcDoc={PREVIEW_SHELL}
+              sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+              onLoad={() => setFrameReady(true)}
+            />
+          </div>
+          <div
+            className="preview__markdown"
+            id="preview-panel-markdown"
+            role="tabpanel"
+            aria-labelledby="preview-tab-markdown"
+            hidden={viewMode !== 'markdown'}
+          >
+            <pre tabIndex={0} aria-label="Generated README Markdown">
+              <code>{markdown}</code>
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      <footer className="preview__foot">
+        <span>
+          <ShieldCheck size={13} aria-hidden="true" />
+          No CSS · no scripts · no classes
+        </span>
+        <span>
+          {stats.lines} lines · {stats.size}
+        </span>
+      </footer>
+    </section>
+  );
+}

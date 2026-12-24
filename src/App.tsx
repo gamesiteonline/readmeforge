@@ -166,7 +166,7 @@ export default function App() {
   return (
     <div className="app" id="top">
       {classic ? <>
-      <button className="f3-return" onClick={()=>{setClassic(false);window.scrollTo(0,0)}}>← Return to Studio 3.0</button>
+      <button className="f3-return" onClick={()=>{setClassic(false);window.scrollTo(0,0)}}>← Return to Design Gallery</button>
       <a className="skip-link" href="#studio">
         Skip to the studio
       </a>

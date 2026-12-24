@@ -10,6 +10,7 @@ import './styles/posters.css';
 import './styles/system.css';
 import './styles/forge-v2.css';
 import './styles/studio3.css';
+import './styles/discovery.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

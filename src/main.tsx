@@ -8,6 +8,7 @@ import './styles/site.css';
 import './styles/site-sections.css';
 import './styles/posters.css';
 import './styles/system.css';
+import './styles/forge-v2.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

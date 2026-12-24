@@ -1,4 +1,4 @@
-# ReadmeForge Studio 3.0
+# ReadmeForge Studio 3.1
 
 **Your code. Your identity. Beyond a banner.**
 
@@ -7,6 +7,9 @@ ReadmeForge is a browser-based design engine for GitHub profile and repository R
 **[Launch ReadmeForge Studio](https://gamesiteonline.github.io/readmeforge/)** · Developed by Fahad Mohammed / GameSite Online
 
 ## What's new
+
+**3.1 design gallery:** Discover original layouts in an editorial storefront, preview complete sample documents in both appearances, switch palettes and arrangements, save favorites locally, then open the redesigned light workspace. The gallery is an independent READMEForge design; it does not use Apple branding or App Store content.
+
 
 - 25 original layout families, each with four content arrangements and ten palettes: 100 structural arrangements, 1,000 selectable combinations. Color variants are not advertised as 1,000 unique layouts.
 - All 100 Studio 2.1 themes remain in **Classic**. All original `art/v2.1/` image URLs remain deployed.

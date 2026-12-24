@@ -28,5 +28,5 @@ export function readFavorites(storage: Pick<Storage,'getItem'>): string[] {
   try { const v=JSON.parse(storage.getItem(FAVORITES_KEY) || '[]'); return Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&Object.hasOwn(THEME_BY_ID,x)))]:[]; } catch {return [];}
 }
 export function makeCompleteKit(markdown: string, assets: ThemeAsset[]): Uint8Array<ArrayBuffer> {
-  return createZip([{name:'README.md',data:markdown},...assets.map(a=>({name:'assets/readme/'+a.filename,data:a.svg})),{name:'INSTALL.txt',data:'Upload README.md at the root of your public GitHub profile repository (username/username). Upload the assets/readme folder as provided. If using a custom SVG base URL, host the SVGs in that exact location instead. Commit both the README and assets. Third-party stats cards may be unavailable temporarily. No login or tokens needed to produce this kit.\n'}]);
+  return createZip([{name:'README.md',data:markdown},...assets.map(a=>({name:'assets/readme/'+a.filename,data:a.svg})),{name:'INSTALL.txt',data:'Extract this ZIP. In any GitHub repository and branch, upload README.md and the assets/readme folder to the same directory. Do not upload the README alone. All artwork uses relative paths. GitHub controls the page background and typography; colors are in the SVGs. No third-party image service, login or tokens needed to produce this kit.\n'}]);
 }

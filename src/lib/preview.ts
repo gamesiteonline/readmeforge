@@ -1,9 +1,7 @@
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import type { ThemeId } from './types';
-import { getPreviewCss } from './previewCss';
-import { getSystemPreviewCss } from './themePreviewCss';
-import { SYSTEM_BY_ID } from './themes/system';
+import { KIT_ART_BASE, HOSTED_ART_BASE } from './svgAssets';
 
 const ALLOWED_TAGS = [
   'a',
@@ -94,7 +92,7 @@ function installHooks(): void {
 
     if (element.tagName === 'IMG') {
       const src = element.getAttribute('src');
-      if (!src || !isHttpUrl(src)) {
+      if (!src || (!isHttpUrl(src) && !/^\.\/assets\/readme\/[a-z0-9-]+\.svg$/.test(src))) {
         element.removeAttribute('src');
       }
       if (!(element.getAttribute('alt') ?? '').trim()) {
@@ -144,7 +142,7 @@ export function applyPreviewDocument(
   theme: ThemeId,
   markdown: string,
   assets: Array<{ filename: string; svg: string }> = [],
-  githubStyle = false,
+  dark = true,
 ): void {
   if (!doc.head || !doc.body) return;
 
@@ -154,13 +152,13 @@ export function applyPreviewDocument(
     style.id = 'rf-preview-style';
     doc.head.appendChild(style);
   }
-  const system = SYSTEM_BY_ID[theme];
-  style.textContent = githubStyle ? `
-  *{box-sizing:border-box}body{margin:0;background:#0d1117;color:#e6edf3;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6}
-  #readme-root{max-width:950px;margin:0 auto;padding:24px}img{max-width:100%;height:auto}a{color:#58a6ff}h1,h2{border-bottom:1px solid #30363d;padding-bottom:.3em;margin:24px 0 16px}h1{font-size:2em}h2{font-size:1.5em}p{margin:0 0 16px}
-  table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}td,th{padding:6px 13px;border:1px solid #30363d}tr:nth-child(2n){background:#161b22}blockquote{margin:0 0 16px;border-left:4px solid #30363d;padding:0 16px;color:#8b949e}pre,code{background:#161b22;border-radius:6px}pre{padding:16px;overflow:auto}code{padding:2px 4px}hr{height:1px;border:0;background:#30363d}@media(max-width:500px){#readme-root{padding:12px;font-size:14px}}
-  ` : system ? getSystemPreviewCss(system) : getPreviewCss(theme);
-
+  const colors = dark ? {bg:'#0d1117',ink:'#e6edf3',line:'#30363d',sub:'#161b22',muted:'#8b949e',link:'#58a6ff'} : {bg:'#ffffff',ink:'#1f2328',line:'#d0d7de',sub:'#f6f8fa',muted:'#59636e',link:'#0969da'};
+  // GitHub-style approximation, independent of the selected theme.
+  style.textContent = `
+  *{box-sizing:border-box}html{color-scheme:${dark?'dark':'light'}}body{margin:0;background:${colors.bg};color:${colors.ink};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5}
+  #readme-root{max-width:950px;margin:0 auto;padding:24px;overflow-wrap:break-word}img{max-width:100%;height:auto}a{color:${colors.link}}h1,h2{border-bottom:1px solid ${colors.line};padding-bottom:.3em;margin:24px 0 16px}h1{font-size:2em}h2{font-size:1.5em}p{margin:0 0 16px}
+  table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}td,th{padding:6px 13px;border:1px solid ${colors.line}}tr:nth-child(2n){background:${colors.sub}}blockquote{margin:0 0 16px;border-left:4px solid ${colors.line};padding:0 16px;color:${colors.muted}}pre,code{background:${colors.sub};border-radius:6px}pre{padding:16px;overflow:auto}code{padding:2px 4px}hr{height:1px;border:0;background:${colors.line}}@media(max-width:500px){#readme-root{padding:12px;font-size:14px}}
+  `;
   doc.documentElement.dataset.theme = theme;
   const root = doc.getElementById('readme-root');
   if (root) {
@@ -169,7 +167,7 @@ export function applyPreviewDocument(
     for (const asset of assets) {
       const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(asset.svg)}`;
       html = html.replace(
-        new RegExp(`src="[^"]*${escapeRegExp(asset.filename)}"`, 'g'),
+        new RegExp(`src="(?:${escapeRegExp(KIT_ART_BASE)}|${escapeRegExp(HOSTED_ART_BASE)})${escapeRegExp(asset.filename)}"`, 'g'),
         `src="${dataUrl}"`,
       );
     }

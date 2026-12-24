@@ -9,3 +9,5 @@ body{background:#0b1017;color:var(--text)}.app{background:#0b1017}.site-header{b
 @media(prefers-reduced-motion:reduce){.forge-window,.forge-swatches button{transition:none}}
 .theme-card__edition{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;color:#c5d1dd;margin:5px 0 7px}.theme-card__favorite{top:12px;right:12px}.theme-card__state{top:auto!important;bottom:12px!important;right:13px!important}.forge-hero__copy h1{letter-spacing:-.065em}
 @media(max-width:540px){.forge-hero{padding-top:38px}.forge-version{font-size:10px}.forge-hero h1{margin-top:20px}}
+
+.preview__mode-notice{padding:12px 16px;border-bottom:1px solid var(--line,#30363d);display:flex;flex-wrap:wrap;align-items:center;gap:10px}.preview__mode-notice p{font-size:12px;line-height:1.5;margin:0;flex:1;min-width:180px;color:var(--muted,#aeb5c1)}.preview__mode-notice .segmented{flex-shrink:0}.preview__mode-notice button{white-space:nowrap}.preview__actions button:disabled{opacity:.4;cursor:not-allowed}

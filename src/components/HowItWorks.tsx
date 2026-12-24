@@ -18,7 +18,7 @@ const STEPS = [
     number: '03',
     icon: Copy,
     title: 'Copy and publish',
-    text: 'Download the complete ZIP, commit README.md and its assets/readme folder to a public repository named after your GitHub username.',
+    text: 'Copy your README directly into any GitHub repository. For personalized artwork, download the ZIP and upload README.md and assets/readme together.',
   },
 ];
 
@@ -26,7 +26,7 @@ const SAFE_POINTS = [
   'Only GitHub Markdown, tables, links and images.',
   'No CSS, no scripts and no class attributes.',
   'Alt text on every image, with lazy loading on HTML images.',
-  'Links limited to http(s) and mailto.',
+  'Hosted images or portable relative artwork paths.',
 ];
 
 export function HowItWorks() {
@@ -41,7 +41,7 @@ export function HowItWorks() {
               Three steps. <em>Zero code.</em>
             </>
           }
-          lead="ReadmeForge writes GitHub-safe Markdown for you, with original downloadable artwork. GitHub controls its own Markdown typography and third-party image loading."
+          lead="ReadmeForge writes GitHub-safe Markdown for you, with original downloadable artwork. GitHub controls its own background and typography. Theme color lives inside real artwork; no external badge or stats service is required."
         />
 
         <ol className="steps">

@@ -563,3 +563,37 @@ export function generateThemeAssets(theme: string, profile: Profile): ThemeAsset
     svg: buildSvg(kind, view, spec, 1200),
   }));
 }
+
+/** Public, non-personalized ornaments. These are deployed with ReadmeForge itself,
+ * so a pasted README needs no files in the destination repository. */
+export const HOSTED_ART_BASE = 'https://gamesiteonline.github.io/readmeforge/art/v2.1/';
+export const KIT_ART_BASE = './assets/readme/';
+
+export function generateHostedThemeAssets(theme: string): ThemeAsset[] {
+  const spec = artSpec(theme);
+  if (!spec) return [];
+  const p = spec.pack;
+  const kinds = SYSTEM_BY_ID[theme] ? ASSET_KINDS : ['banner'] as AssetKind[];
+  return kinds.map(kind => {
+    const banner = kind === 'banner';
+    const w = 1200, h = banner ? 320 : 172;
+    const title = banner ? spec.name.toUpperCase() : CARD_TITLES[kind];
+    const font = SYSTEM_FONTS[p.font];
+    // Keep the color and shape inside the image, not around the Markdown.
+    // A clear thick frame survives GitHub light and dark mode and mobile scaling.
+    const heavy = spec.family === 'neubrutal';
+    const border = heavy ? 8 : 2;
+    const margin = banner ? 24 : 16;
+    const right = banner ? 860 : 1000;
+    const size = banner ? Math.min(78, Math.floor(1210 / Math.max(8,title.length))) : 55;
+    const frameSvg = `<rect width="${w}" height="${h}" rx="12" fill="${p.bg}"/>` +
+      (heavy ? `<rect x="${margin+13}" y="${margin+13}" width="${w-2*margin-13}" height="${h-2*margin-13}" rx="10" fill="${p.border}"/>` : '') +
+      `<rect x="${margin}" y="${margin}" width="${w-2*margin-(heavy?13:0)}" height="${h-2*margin-(heavy?13:0)}" rx="${heavy?10:12}" fill="${heavy?p.bg:p.panel}" stroke="${p.border}" stroke-width="${border}"/>` +
+      `<rect x="${margin+15}" y="${margin+15}" width="12" height="${h-2*margin-30-(heavy?13:0)}" fill="${p.accent}"/>` +
+      `<g transform="translate(${right} ${banner?28:14}) scale(${banner?.89:.52})">${motif(spec)}</g>`;
+    const body = banner
+      ? `<text x="78" y="85" font-size="27" font-family="${SYSTEM_FONTS.mono}" font-weight="700" fill="${p.ink}" letter-spacing="4">GITHUB PROFILE</text><text x="78" y="174" font-size="${size}" font-family="${font}" font-weight="800" fill="${p.ink}">${xml(title)}</text><text x="80" y="235" font-size="29" font-family="${SYSTEM_FONTS.sans}" fill="${p.ink}">${xml(spec.tag)}</text><rect x="80" y="263" width="120" height="7" fill="${p.accent}"/><rect x="211" y="263" width="66" height="7" fill="${p.accent2}"/>`
+      : `<text x="75" y="108" font-family="${font}" font-size="${size}" font-weight="800" fill="${p.ink}">${xml(title)}</text><rect x="76" y="127" width="74" height="7" fill="${p.accent2}"/>`;
+    return {filename:assetFileName(spec.id,kind),title:`${spec.name} — ${title}`,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${xml(title)}">${frameSvg}${body}</svg>`};
+  });
+}

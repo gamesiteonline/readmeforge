@@ -63,7 +63,7 @@ export function ThemeGallery({ profile, theme, onSelect, favorites,onToggleFavor
               {THEMES.length} worlds. <em>One profile.</em>
             </>
           }
-          lead="Every theme combines a layout family with a palette and type pack, so the structure changes too. Layout themes also ship downloadable SVG banners and section cards for GitHub."
+          lead="Every theme combines a layout family with a palette and type pack, so the structure changes too. Each cover is real hosted artwork used in the copy-ready README. Personalized kits add editable profile details."
         />
 
         <div className="gallery__toolbar">

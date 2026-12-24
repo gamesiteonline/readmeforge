@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Eye, LockKeyhole, Palette, PenLine, Search, Star, FilePlus, Save, Upload, Package, Download, Trash2 } from 'lucide-react';
 import type { Profile, ThemeId } from '../lib/types';
+import type { ExportMode } from '../lib/githubExport';
 import type { ThemeAsset } from '../lib/svgAssets';
 import { THEMES } from '../lib/themes/meta';
 import { FAMILY_LABELS, FAMILY_ORDER, SYSTEM_BY_ID } from '../lib/themes/system';
@@ -21,6 +22,7 @@ interface StudioProps {
   onDownload: () => void;
   assets: ThemeAsset[];
   assetBase: string;
+  exportMode: ExportMode; onExportModeChange:(mode:ExportMode)=>void;
   onDownloadAssets: () => void;
   onCompleteKit: () => void; onBlank:()=>void; saved:boolean; onSaveDraft:()=>void; onClearDraft:()=>void; onExportProfile:()=>void; onImportProfile:(file:File)=>void;
   favorites:string[]; onToggleFavorite:(id:ThemeId)=>void;
@@ -43,7 +45,7 @@ export function Studio({
   onCopy,
   onDownload,
   assets,
-  assetBase,
+  assetBase, exportMode, onExportModeChange,
   onDownloadAssets,onCompleteKit,onBlank,saved,onSaveDraft,onClearDraft,onExportProfile,onImportProfile,favorites,onToggleFavorite,
 }: StudioProps) {
   const [query, setQuery] = useState('');
@@ -87,7 +89,7 @@ export function Studio({
               Write it. Pick a world. <em>Ship it.</em>
             </h2>
             <p className="section-heading__lead">
-              Write your story, choose the art direction, then export the complete GitHub kit. Drafts are stored only when you choose to save them.
+              Copy a README that uses hosted artwork, or download a personalized ZIP. Both are built for GitHub's real rendering. Drafts are saved only on request.
             </p>
           </div>
           <span className="studio__trust">
@@ -103,7 +105,7 @@ export function Studio({
           <label className="btn btn--ghost btn--small import-label"><Upload size={14}/> Import JSON<input type="file" accept=".json,application/json" aria-label="Import editable profile JSON" onChange={event=>{const file=event.target.files?.[0];if(file)onImportProfile(file);event.target.value='';}}/></label>
           <button className="btn btn--ghost btn--small" onClick={onExportProfile}><Download size={14}/> Export profile</button>
           <span className="project-toolbar__spacer"/>
-          <button className="btn btn--primary btn--small" onClick={onCompleteKit}><Package size={16}/> Download complete kit</button>
+          <button className="btn btn--primary btn--small" onClick={onCompleteKit}><Package size={16}/> Personalized ZIP</button>
         </div>
         <div className="theme-dock" role="group" aria-label="Theme picker">
           <div className="theme-dock__top">
@@ -192,6 +194,7 @@ export function Studio({
             onDownload={onDownload}
             assets={assets}
             assetBase={assetBase}
+            exportMode={exportMode} onExportModeChange={onExportModeChange}
             onDownloadAssets={onDownloadAssets} onCompleteKit={onCompleteKit}
           />
         </div>

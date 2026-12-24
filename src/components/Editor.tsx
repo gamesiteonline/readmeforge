@@ -103,8 +103,6 @@ export function Editor({ profile, onChange, onLoadExample }: EditorProps) {
     onChange({ projects: profile.projects.filter((project) => project.id !== id) });
   };
 
-  const assetUser = profile.username.trim().replace(/^@/, '') || 'username';
-  const defaultAssetBase = `https://raw.githubusercontent.com/${assetUser}/${assetUser}/main/assets/readme/`;
 
   return (
     <section id="studio-editor" className="editor panel" aria-labelledby="editor-title">
@@ -501,22 +499,7 @@ export function Editor({ profile, onChange, onLoadExample }: EditorProps) {
           <h4 className="form-section__title" id="editor-assets">
             <span>07</span> README assets
           </h4>
-          <Field
-            id="field-asset-base"
-            label="SVG base URL"
-            optional
-            hint="All themes use a downloadable SVG cover; layout themes also have section cards. Commit the downloaded SVG kit to assets/readme/ in your profile repo, or enter another base URL here. Leave empty to use the default raw GitHub path."
-          >
-            <input
-              id="field-asset-base"
-              type="url"
-              value={profile.assetBasePath ?? ''}
-              onChange={(event) => onChange({ assetBasePath: event.target.value })}
-              placeholder={defaultAssetBase}
-              inputMode="url"
-              spellCheck={false}
-            />
-          </Field>
+          <p className="empty-note">Copy-ready uses public ReadmeForge artwork without extra uploads. Personalized ZIP uses local relative image paths, so it works on any GitHub repository or branch when you upload the whole kit.</p>
         </section>
       </div>
 

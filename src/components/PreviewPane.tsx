@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Check, Copy, Download, GitBranch, ShieldCheck, Smartphone, Monitor, Package, Code } from 'lucide-react';
 import type { ThemeId } from '../lib/types';
+import type { ExportMode } from '../lib/githubExport';
 import type { ThemeAsset } from '../lib/svgAssets';
 import { THEME_BY_ID } from '../lib/themes/meta';
 import { applyPreviewDocument } from '../lib/preview';
@@ -32,6 +33,7 @@ interface PreviewPaneProps {
   onDownload: () => void;
   assets: ThemeAsset[];
   assetBase: string;
+  exportMode: ExportMode; onExportModeChange:(mode:ExportMode)=>void;
   onDownloadAssets: () => void;
   onCompleteKit: () => void;
 }
@@ -46,13 +48,13 @@ export function PreviewPane({
   onCopy,
   onDownload,
   assets,
-  assetBase,
+  assetBase, exportMode,onExportModeChange,
   onDownloadAssets,onCompleteKit,
 }: PreviewPaneProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [frameReady, setFrameReady] = useState(false);
   const [narrow,setNarrow]=useState(false);
-  const [githubStyle,setGithubStyle]=useState(false);
+  const [dark,setDark]=useState(true);
   const themeMeta = THEME_BY_ID[themeId];
 
   const stats = useMemo(() => {
@@ -71,11 +73,11 @@ export function PreviewPane({
     const timer = window.setTimeout(() => {
       const doc = iframe.contentDocument;
       if (!doc) return;
-      applyPreviewDocument(doc, themeId, markdown, assets, githubStyle);
+      applyPreviewDocument(doc, themeId, markdown, assets, dark);
     }, 110);
 
     return () => window.clearTimeout(timer);
-  }, [frameReady, themeId, markdown, assets,githubStyle]);
+  }, [frameReady, themeId, markdown, assets,dark]);
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -133,13 +135,14 @@ export function PreviewPane({
         </div>
 
         <div className="preview__actions">
-          <button type="button" className="btn btn--ghost btn--small" aria-pressed={githubStyle} onClick={()=>{setGithubStyle(!githubStyle);onViewModeChange('preview')}} title="Compare the artwork in a GitHub-style Markdown renderer"><Code size={15}/> {githubStyle?'Studio view':'GitHub view'}</button>
+          <button type="button" className="btn btn--ghost btn--small" aria-pressed={dark} onClick={()=>{setDark(!dark);onViewModeChange('preview')}} title="Switch GitHub light/dark appearance"><Code size={15}/> {dark?'Dark mode':'Light mode'}</button>
           <button type="button" className="btn btn--ghost btn--small device-toggle" aria-pressed={narrow} onClick={()=>setNarrow(!narrow)} title="Toggle phone-width preview">{narrow?<Monitor size={15}/>:<Smartphone size={15}/>} {narrow?'Desktop':'Phone'}</button>
-          <button type="button" className="btn btn--ghost btn--small" onClick={onCompleteKit}><Package size={15}/> ZIP kit</button>
+          <button type="button" className="btn btn--ghost btn--small" onClick={onCompleteKit}><Package size={15}/> Personalized ZIP</button>
           <button
             type="button"
             className="btn btn--primary btn--small preview__copy"
             onClick={onCopy}
+            disabled={exportMode==='kit'} title={exportMode==='kit'?'Personalized artwork needs the complete ZIP':'Copies a self-contained hosted-art README'}
             aria-label="Copy README.md to clipboard"
           >
             {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
@@ -149,12 +152,13 @@ export function PreviewPane({
             type="button"
             className="btn btn--ghost btn--small preview__download"
             onClick={onDownload}
+            disabled={exportMode==='kit'}
             aria-label="Download README.md"
           >
             <Download size={14} aria-hidden="true" />
             Download .md
           </button>
-          {assets.length ? (
+          {exportMode==='kit' && assets.length ? (
             <button
               type="button"
               className="btn btn--ghost btn--small preview__assets-btn"
@@ -169,6 +173,13 @@ export function PreviewPane({
         </div>
       </header>
 
+      <div className="preview__mode-notice" role="group" aria-label="Artwork publishing mode">
+        <div className="segmented">
+          <button type="button" className={exportMode==='hosted'?'is-active':''} aria-pressed={exportMode==='hosted'} onClick={()=>onExportModeChange('hosted')}>Copy-ready</button>
+          <button type="button" className={exportMode==='kit'?'is-active':''} aria-pressed={exportMode==='kit'} onClick={()=>onExportModeChange('kit')}>Personalized kit</button>
+        </div>
+        <p>{exportMode==='hosted'?'Copy and paste anywhere. The theme artwork is already hosted; GitHub controls the page background.':'Upload README.md and the assets/readme folder from the ZIP together. The paths work on any repo and branch.'}</p>
+      </div>
       <div className="preview__window">
         <div className="window-bar" aria-hidden="true">
           <span className="window-dots"><i /><i /><i /></span>
@@ -176,7 +187,7 @@ export function PreviewPane({
             <GitBranch size={12} />
             github.com/<strong>{cleanUsername}</strong>/README.md
           </span>
-          <span className="window-badge">{githubStyle?'GitHub-style':'Studio styling'}</span>
+          <span className="window-badge">{dark?'GitHub dark':'GitHub light'}</span>
         </div>
 
         <div className="preview__stage">
@@ -213,11 +224,11 @@ export function PreviewPane({
       <footer className="preview__foot">
         <span>
           <ShieldCheck size={13} aria-hidden="true" />
-          GitHub-safe export · preview is approximate
+          GitHub-style preview · page colors follow GitHub
         </span>
         {assets.length ? (
           <span className="preview__asset-info" title={assetBase}>
-            {assets.length} SVG files to commit · {assetBase.replace(/^https?:\/\//, '')}
+            {exportMode==='hosted'?assets.length+' hosted images · no upload needed':assets.length+' SVG files included in ZIP'}
           </span>
         ) : (
           <span>Uses built-in image services</span>

@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useRef,useState,type ChangeEvent,type DragEvent,type ReactNode} from 'react';
 import { ArrowUp, ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Copy, Download, Layers, Plus, Redo2, Undo2, Search, Trash2, Save, GripVertical, Smartphone, Monitor, Sun, Moon, Code, RefreshCw, GitBranch, Settings, Palette as PaletteIcon, LayoutGrid, PanelLeft, Check, Eye } from 'lucide-react';
+import { Discovery } from './Discovery';
 import { Brand } from './Brand';
 import { Editor } from './Editor';
 import type {Profile} from '../lib/types';
@@ -36,6 +37,7 @@ function blockHint(kind:BlockKind):string{
 const widgetDesc:Partial<Record<BlockKind,string>>={stats:'Public account metrics; local refresh in Live mode.',streak:'GitHub contribution streak graphic.',languages:'Language breakdown from a public service.',trophy:'Live kit: milestone awards calculated from public data (not official GitHub badges).',counter:'Approximate image request counter, not unique visitors.',typing:'Animated greeting text.',graph:'Live kit: recent public GitHub events by day; not private contribution totals.',coding:'Requires a public WakaTime profile.',music:'Requires your own listening-status image URL.',meme:'Random developer quote from a third-party endpoint.', 'top-repos':'Live kit: public owned repositories ranked by stars.',badges:'Local SVG text badges in ZIP; Shields in Copy mode.',icons:'Recognized icon slugs plus plain text fallback.',snake:'Live kit: scheduled contribution animation.',game:'Live kit: issue-triggered tic-tac-toe against a simple bot.',blog:'Your own article URLs.',donate:'Your own support links.',activity:'Reliable native link to public profile activity.'};
 export function DesignStudio({profile,onProfileChange,onLegacy,notify}:{profile:Profile;onProfileChange:(p:Profile)=>void;onLegacy:()=>void;notify:(message:string,error?:boolean)=>void}){
  const [doc,setDoc]=useState(restoreDoc);
+ const [screen,setScreen]=useState<'discover'|'studio'>('discover');
  const [history,setHistory]=useState<History[]>([]),[redo,setRedo]=useState<History[]>([]);
  const [tab,setTab]=useState<Tab>('layouts'),[mobile,setMobile]=useState<'tools'|'canvas'>('tools');
  const [search,setSearch]=useState(''),[category,setCategory]=useState('All'),[page,setPage]=useState(0),[paletteFilter,setPaletteFilter]=useState('All'),[compositionFilter,setCompositionFilter]=useState('All');
@@ -56,7 +58,7 @@ export function DesignStudio({profile,onProfileChange,onLegacy,notify}:{profile:
  const undo=()=>{if(!history.length)return;const prev=history[history.length-1];setRedo(r=>[{profile,document:doc},...r]);setHistory(h=>h.slice(0,-1));setDoc(prev.document);onProfileChange(prev.profile)};
  const redoAction=()=>{if(!redo.length)return;const next=redo[0];setHistory(h=>[...h,{profile,document:doc}]);setRedo(r=>r.slice(1));setDoc(next.document);onProfileChange(next.profile)};
  useEffect(()=>{try{localStorage.setItem(DOC_KEY,JSON.stringify({document:doc,profile}));setSavedNotice(true)}catch{setSavedNotice(false)}},[doc,profile]);
- useEffect(()=>{if(!ready||viewMode!=='preview')return;const t=setTimeout(()=>{const d=frame.current?.contentDocument;if(d)applyPreviewDocument(d,'forge3',result.markdown,result.assets,dark)},80);return()=>clearTimeout(t)},[ready,viewMode,result,dark]);
+ useEffect(()=>{if(!ready||viewMode!=='preview')return;const t=setTimeout(()=>{const d=frame.current?.contentDocument;if(d)applyPreviewDocument(d,'forge3',result.markdown,result.assets,dark)},80);return()=>clearTimeout(t)},[ready,viewMode,result,dark,screen]);
  useEffect(()=>{setPage(0)},[search,category,paletteFilter,compositionFilter]);
  useEffect(()=>{if(!doc.blocks.some(x=>x.id===selected))setSelected(doc.blocks[0]?.id||'')},[doc.blocks,selected]);
  const choose=(b:string,c:Composition,p:string)=>{
@@ -99,9 +101,11 @@ export function DesignStudio({profile,onProfileChange,onLegacy,notify}:{profile:
  const addRepo=(r:Repo)=>{if(profile.projects.some(x=>x.link===r.html_url))return;changeProfile({projects:[...profile.projects,{id:safeId(),name:r.name,description:r.description||'',link:r.html_url}],skills:r.language&&!profile.skills.includes(r.language)?[...profile.skills,r.language]:profile.skills});notify('Repository added.')};
  const selection=`${doc.blueprint}:${doc.composition}:${doc.palette}`;
  const tabs:{id:Tab;label:string;icon:ReactNode}[]=[{id:'layouts',label:'Layouts',icon:<LayoutGrid/>},{id:'blocks',label:'Blocks',icon:<Layers/>},{id:'profile',label:'Profile',icon:<GitBranch/>},{id:'art',label:'Art lab',icon:<PaletteIcon/>},{id:'widgets',label:'Widgets',icon:<Plus/>}];
- return <div className="f3" id="top">
- <header className="f3-top"><Brand/><div className="f3-top-title"><b>Studio 3.0</b><span>THE README DESIGN ENGINE</span></div><div className="f3-top-actions"><span className="f3-save-status">{savedNotice?'● Saved locally':'Local draft'}</span><Button onClick={onLegacy}>Classic 100 themes</Button><Button kind="f3-primary" onClick={download}><Download size={16}/> Export</Button></div></header>
- <div className="f3-intro"><div><span className="f3-kicker">01 / FORGE YOUR IDENTITY</span><h1>Beyond a banner.</h1><p>Compose an entire README. Explore 25 original layout families, 1,000 selectable combinations and modular content.</p></div><div className="f3-mode-summary"><span>GitHub-compatible output</span><strong>{blueprint.name}</strong><small>{palette.name} · {COMPOSITIONS.find(c=>c.id===doc.composition)?.name}</small></div></div>
+ const openStudio=(next:Tab='layouts')=>{setTab(next);setScreen('studio');setMobile('tools');window.scrollTo(0,0)};
+ if(screen==='discover')return <Discovery selected={PRESETS.find(p=>p.id===selection)??PRESETS[0]} onStudio={openStudio} onLegacy={onLegacy} onUse={p=>{choose(p.blueprint,p.composition,p.palette);openStudio('layouts');setMobile('canvas')}}/>;
+ return <div className="f3 f3-store-studio" id="top">
+ <header className="f3-top"><Button onClick={()=>{setScreen('discover');window.scrollTo(0,0)}} title="Back to Gallery"><ChevronLeft size={17}/> Gallery</Button><Brand/><div className="f3-top-title"><b>Studio 3.1</b><span>THE README DESIGN ENGINE</span></div><div className="f3-top-actions"><span className="f3-save-status">{savedNotice?'● Saved locally':'Local draft'}</span><Button onClick={onLegacy}>Classic 100 themes</Button><Button kind="f3-primary" onClick={download}><Download size={16}/> Export</Button></div></header>
+ <div className="f3-intro"><div><span className="f3-kicker">YOUR WORKSPACE</span><h1>Design Studio</h1><p>Make your README yours. Customize the layout, artwork, content, and export.</p></div><div className="f3-mode-summary"><span>GitHub-compatible output</span><strong>{blueprint.name}</strong><small>{palette.name} · {COMPOSITIONS.find(c=>c.id===doc.composition)?.name}</small></div></div>
  <div className="f3-mobile-switch"><Button kind={mobile==='tools'?'active':''} onClick={()=>setMobile('tools')}><PanelLeft size={16}/> Design controls</Button><Button kind={mobile==='canvas'?'active':''} onClick={()=>setMobile('canvas')}><Eye size={16}/> Preview & export</Button></div>
  <div className={'f3-workspace f3-mobile-'+mobile}>
  <aside className="f3-side">

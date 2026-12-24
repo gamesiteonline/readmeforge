@@ -8,6 +8,8 @@ import { generateBotanical } from './themes/botanical';
 import { generateNeon } from './themes/neon';
 import { generateSystemTheme } from './themes/layouts';
 import { SYSTEM_BY_ID } from './themes/system';
+import { imgTag } from './format';
+import { assetUrl } from './svgAssets';
 import { THEME_IDS } from './themes/meta';
 
 const CLASSIC_GENERATORS: Record<string, (view: ProfileView) => string> = {
@@ -20,10 +22,11 @@ const CLASSIC_GENERATORS: Record<string, (view: ProfileView) => string> = {
 };
 
 function generateFor(theme: ThemeId, view: ProfileView): string {
-  const system = SYSTEM_BY_ID[theme];
+  const system = Object.hasOwn(SYSTEM_BY_ID,theme)?SYSTEM_BY_ID[theme]:undefined;
   if (system) return generateSystemTheme(view, system);
-  const generator = CLASSIC_GENERATORS[theme] ?? generateCosmic;
-  return generator(view);
+  const generator = Object.hasOwn(CLASSIC_GENERATORS,theme)?CLASSIC_GENERATORS[theme]:generateCosmic;
+  if (['terminal','botanical','neon'].includes(theme)) return generator(view);
+  return '<p align="center">' + imgTag({src:assetUrl(view,Object.hasOwn(CLASSIC_GENERATORS,theme)?theme:'cosmic','banner'),alt:view.displayName+' · redesigned profile cover',width:'100%'}) + '</p>\n\n' + generator(view);
 }
 
 export function generateReadme(theme: ThemeId, profile: Profile): string {

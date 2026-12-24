@@ -59,8 +59,9 @@ describe('theme library', () => {
   });
 
   it('gives every theme its own poster banner', () => {
-    const banners = new Set(SYSTEM_THEMES.map((spec) => generateThemeBanner(spec.id, FAHAD)));
-    expect(banners.size).toBe(SYSTEM_THEMES.length);
+    const banners = new Set(THEME_IDS.map((id) => generateThemeBanner(id, FAHAD)));
+    expect(banners.size).toBe(THEME_IDS.length);
+    for(const banner of banners) expect(parseSvg(banner).querySelector('parsererror')).toBeNull();
   });
 
   it('gives every theme a non-empty preview stylesheet', () => {
@@ -103,9 +104,9 @@ describe('SVG asset generator', () => {
     }
   });
 
-  it('does not generate SVG kits for the classic image-service themes', () => {
+  it('generates a matching original signature cover for each classic theme', () => {
     for (const theme of CLASSIC_THEMES) {
-      expect(generateThemeAssets(theme.id, FAHAD)).toEqual([]);
+      const assets=generateThemeAssets(theme.id,FAHAD); expect(assets).toHaveLength(1); expect(assets[0].filename).toBe(assetFileName(theme.id,'banner')); expect(generateReadme(theme.id,FAHAD)).toContain(assets[0].filename); expect(parseSvg(assets[0].svg).querySelector('parsererror')).toBeNull();
     }
   });
 

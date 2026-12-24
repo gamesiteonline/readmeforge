@@ -29,14 +29,15 @@ const CARD_TITLES: Record<Exclude<AssetKind, 'banner'>, string> = {
 };
 
 const CARD_HEIGHTS: Record<Exclude<AssetKind, 'banner'>, number> = {
-  about: 360,
-  projects: 430,
-  stack: 420,
-  connect: 360,
+  about: 420,
+  projects: 530,
+  stack: 470,
+  connect: 430,
 };
 
 function xml(value: unknown): string {
-  return String(value ?? '')
+  return String(value ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'')
+    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'�')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -50,7 +51,7 @@ function clip(value: unknown, max: number): string {
 }
 
 function wrap(value: unknown, maxChars: number, maxLines: number): string[] {
-  const words = collapse(value).split(' ').filter(Boolean);
+  const words = collapse(value).split(' ').filter(Boolean).map(w=>clip(w,maxChars));
   const lines: string[] = [];
   let line = '';
   for (const word of words) {
@@ -298,26 +299,69 @@ ${rail}`;
   }
 }
 
-function titleSize(text: string): number {
-  if (text.length > 26) return 46;
-  if (text.length > 18) return 54;
-  return 64;
+/** Six signature covers retain their hand-written Markdown, now with original local art. */
+const CLASSIC_ART: Record<string,SystemThemeSpec> = {
+  cosmic:{id:'cosmic',name:'Cosmic Void',tag:'Deep-space cinema',blurb:'Cinematic orbit',family:'solar',variant:0,pack:{id:'cosmic-v2',font:'sans',dark:true,bg:'#050911',panel:'#101c2a',ink:'#f3f7ff',accent:'#64ffdb',accent2:'#9674ff',muted:'#a6b9ce',border:'#2c5365'}},
+  brutalist:{id:'brutalist',name:'Brutalist',tag:'Ink & concrete',blurb:'Graphic poster',family:'neubrutal',variant:1,pack:{id:'brutal-v2',font:'display',dark:false,bg:'#f4eedf',panel:'#ffe548',ink:'#131313',accent:'#7b401c',accent2:'#006b62',muted:'#4c4b45',border:'#33332e'}},
+  terminal:{id:'terminal',name:'Terminal',tag:'Phosphor CRT',blurb:'Live command console',family:'blueprint',variant:2,pack:{id:'terminal-v2',font:'mono',dark:true,bg:'#03150d',panel:'#082b1b',ink:'#dfffea',accent:'#59ff9a',accent2:'#55dce8',muted:'#91c9aa',border:'#274f3b'}},
+  editorial:{id:'editorial',name:'Editorial',tag:'Modern print',blurb:'Editorial frontpage',family:'magazine',variant:3,pack:{id:'editorial-v2',font:'serif',dark:false,bg:'#f3e7d5',panel:'#fff9e9',ink:'#1c1a18',accent:'#9a3523',accent2:'#254c7c',muted:'#55493c',border:'#b69b80'}},
+  botanical:{id:'botanical',name:'Botanical',tag:'Garden journal',blurb:'Organic calm',family:'atlas',variant:0,pack:{id:'botanical-v2',font:'serif',dark:false,bg:'#e7efe3',panel:'#f8f5e5',ink:'#1c3630',accent:'#36654c',accent2:'#a34b33',muted:'#53665c',border:'#8da393'}},
+  neon:{id:'neon',name:'Neon Arcade',tag:'Player one',blurb:'Arcade scorecard',family:'pixel',variant:1,pack:{id:'neon-v2',font:'mono',dark:true,bg:'#10091e',panel:'#211038',ink:'#fff4ff',accent:'#fb6be6',accent2:'#48ebe8',muted:'#c7abd8',border:'#643c80'}},
+};
+function artSpec(id:string) {return Object.hasOwn(SYSTEM_BY_ID,id)?SYSTEM_BY_ID[id]:Object.hasOwn(CLASSIC_ART,id)?CLASSIC_ART[id]:undefined;}
+function motif(spec:SystemThemeSpec):string {
+  const p=spec.pack;const family=spec.family;
+  const ring = (r:number,fill='none',opacity=.5)=>`<circle cx="160" cy="130" r="${r}" fill="${fill}" stroke="${p.accent}" stroke-width="2" opacity="${opacity}"/>`;
+  const dots=Array.from({length:12},(_,i)=>`<circle cx="${(i*47+23)%282+13}" cy="${(i*71+19)%232+14}" r="${i%3+1}" fill="${p.accent2}" opacity=".75"/>`).join('');
+  if(family==='arcana')return `<g transform="translate(34 32) rotate(-11 70 100)"><rect width="105" height="190" rx="10" fill="${p.panel}" stroke="${p.accent}" stroke-width="3"/><path d="M15 98L52 32L91 98L52 165Z" fill="${p.accent2}" opacity=".65"/></g><g transform="translate(171 32) rotate(11 50 100)"><rect width="105" height="190" rx="10" fill="${p.panel}" stroke="${p.accent2}" stroke-width="3"/><circle cx="52" cy="90" r="31" fill="none" stroke="${p.accent}" stroke-width="3"/></g><rect x="116" y="21" width="92" height="221" rx="8" fill="${p.bg}" stroke="${p.ink}" stroke-width="2"/><path d="M162 50L180 110L162 190L144 110Z" fill="${p.accent}"/>`;
+  if(family==='arena')return `<rect x="15" y="34" width="290" height="190" rx="8" fill="none" stroke="${p.accent}" stroke-width="3"/><path d="M160 34V224M15 91H61V172H15M305 91H259V172H305" fill="none" stroke="${p.accent}" stroke-width="2"/><circle cx="160" cy="129" r="37" fill="none" stroke="${p.accent}" stroke-width="2"/><g fill="${p.accent2}">${[76,132,188,244].map((x,i)=>`<circle cx="${x}" cy="${i%2?92:168}" r="10"/>`).join('')}</g>`;
+  if(family==='atlas')return `<g fill="none" stroke="${p.accent}" stroke-width="1.6" opacity=".6">${Array.from({length:7},(_,i)=>`<ellipse cx="165" cy="125" rx="${40+i*18}" ry="${22+i*16}" transform="rotate(-28 165 125)"/>`).join('')}</g><path d="M22 226L76 170L124 182L168 89L246 70L299 20" fill="none" stroke="${p.accent2}" stroke-width="4" stroke-dasharray="8 5"/><circle cx="168" cy="89" r="10" fill="${p.accent2}"/>`;
+  if(family==='signal')return `<rect x="14" y="52" width="292" height="156" rx="12" fill="${p.bg}" stroke="${p.border}" stroke-width="2"/><path d="M20 132H60L72 96L90 169L111 56L130 203L150 104L169 153L190 80L210 180L231 119L254 137H305" fill="none" stroke="${p.accent}" stroke-width="4"/><g fill="${p.accent2}"><circle cx="37" cy="71" r="5"/><circle cx="53" cy="71" r="5"/></g>`;
+  if(family==='timeline')return `<path d="M30 205H88V153H149V100H211V51H295" stroke="${p.accent}" stroke-width="5" fill="none"/><g fill="${p.accent2}">${[[88,205],[149,153],[211,100],[295,51]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11"/>`).join('')}</g><path d="M30 30V232H305" stroke="${p.border}" stroke-width="2"/>`;
+  if(family==='dashboard')return `<rect x="20" y="20" width="280" height="220" rx="12" fill="${p.bg}" stroke="${p.border}" stroke-width="2"/><path d="M45 166V63M45 166H275" fill="none" stroke="${p.border}" stroke-width="2"/>${[45,91,62,124,105,145].map((h,i)=>`<rect x="${62+i*34}" y="${166-h}" width="20" height="${h}" rx="4" fill="${i%2?p.accent:p.accent2}"/>`).join('')}<path d="M50 210H260" stroke="${p.accent}" stroke-width="7" stroke-dasharray="12 10"/>`;
+  if(family==='solar')return ring(102,'none',.33)+ring(76,p.accent2,.17)+ring(46,'none',.8)+`<path d="M18 235L294 23M5 130H315M160 6V254" stroke="${p.border}" stroke-width="1" opacity=".75"/><circle cx="210" cy="82" r="12" fill="${p.accent2}"/>`+dots;
+  if(['blueprint','dashboard','lab','signal','timeline'].includes(family))return `<g fill="none" stroke="${p.accent}" stroke-width="2"><path d="M8 203H64V147H116V176H164V74H215V111H305"/><rect x="55" y="55" width="210" height="154" rx="12" stroke-dasharray="8 6"/><path d="M55 55L265 209M55 209L265 55" opacity=".2"/></g><g fill="${p.accent2}">${[64,116,164,215].map((x,i)=>`<circle cx="${x}" cy="${[147,176,74,111][i]}" r="7"/>`).join('')}</g>`+dots;
+  if(['pixel','neubrutal','zine','mosaic','training'].includes(family))return `<g stroke="${p.ink}" stroke-width="3"><path d="M44 169V38H175V169Z" fill="${p.accent}"/><path d="M115 217V86H246V217Z" fill="${p.accent2}"/><path d="M191 163V28H290V163Z" fill="${p.panel}"/><path d="M28 217H295" stroke-dasharray="4 5"/></g>`;
+  if(['minimal','resume','editorial','magazine','newspaper','library','exhibit'].includes(family))return `<rect x="55" y="27" width="210" height="204" rx="1" fill="${p.panel}" stroke="${p.border}" stroke-width="2"/><path d="M78 65H242M78 83H192M78 202H242" stroke="${p.accent}" stroke-width="2"/><rect x="78" y="104" width="68" height="72" fill="${p.accent2}" opacity=".7"/><g stroke="${p.ink}" stroke-width="1.5" opacity=".65">${[108,124,140,156,172].map(y=>`<path d="M160 ${y}H238"/>`).join('')}</g>`;
+  if(['noir','playbill','ticket'].includes(family))return `<rect x="38" y="15" width="244" height="230" rx="10" fill="${p.panel}" stroke="${p.accent}" stroke-width="2"/><path d="M77 15L135 245M243 15L185 245" stroke="${p.accent2}" stroke-width="32" opacity=".25"/><path d="M90 130L160 64L230 130L160 196Z" fill="${p.accent}" opacity=".8"/><path d="M142 130H178M160 112V148" stroke="${p.bg}" stroke-width="3"/>`;
+  return `<path d="M36 220C54 88 136 34 278 26M36 220C112 172 181 183 278 26" stroke="${p.accent}" stroke-width="3" fill="none"/><g fill="${p.accent2}" opacity=".65">${[0,1,2,3].map(i=>`<ellipse cx="${80+i*48}" cy="${170-i*39}" rx="35" ry="11" transform="rotate(-38 ${80+i*48} ${170-i*39})"/>`).join('')}</g>`+dots;
 }
+function coverLayout(spec:SystemThemeSpec):'left'|'right'|'center' {
+  if(['minimal','resume','split'].includes(spec.family))return 'center';
+  return ['magazine','newspaper','library','exhibit','playbill','ticket','recipe','harbor','dojo','arcana'].includes(spec.family)?'left':'right';
+}
+function coverFrame(spec:SystemThemeSpec,width:number,height:number):string {
+ const p=spec.pack; const variation=spec.variant; const side=coverLayout(spec);const artX=side==='left'?35:width-366;
+ if(side==='center')return `<rect width="${width}" height="${height}" rx="18" fill="${p.bg}"/><rect x="14" y="14" width="${width-28}" height="${height-28}" rx="12" fill="${p.panel}" stroke="${p.border}" stroke-width="1.5"/><path d="M38 38H196M38 38V116M${width-38} 38H${width-196}M${width-38} 38V116M38 ${height-38}H196M${width-38} ${height-38}H${width-196}" fill="none" stroke="${p.accent}" stroke-width="3"/><g transform="translate(20 105)scale(.45)" opacity=".45">${motif(spec)}</g><g transform="translate(${width-164} 105)scale(.45)" opacity=".45">${motif(spec)}</g>`;
 
-function bannerContent(view: ProfileView, spec: SystemThemeSpec, width: number): string {
-  const p = spec.pack;
-  const font = SYSTEM_FONTS[spec.pack.font];
-  const x0 = contentX(spec);
-  const handle = view.githubUsername || view.username.replace(/^@/, '') || 'yourhandle';
-  const title = clip(view.heroTitle || view.name || 'GitHub profile', 32);
-  const role = clip(view.role || 'Developer · Builder', 72);
-  const subtitle = clip(view.bio || view.closing || 'Your work, with a front page to match.', 96);
-  const maxW = width - x0 - 84;
-  return `
-<text x="${x0}" y="82" font-family="${font}" font-size="18" font-weight="700" letter-spacing="3" fill="${p.accent}">@${xml(handle)} / README</text>
-<text x="${x0}" y="162" font-family="${font}" font-size="${titleSize(title)}" font-weight="800" fill="${p.ink}">${xml(title)}</text>
-<text x="${x0}" y="214" font-family="${font}" font-size="25" font-weight="600" fill="${p.ink}" opacity=".86">${xml(role)}</text>
-<text x="${x0}" y="262" font-family="${font}" font-size="18" fill="${p.muted}">${xml(subtitle.slice(0, Math.max(24, Math.floor(maxW / 10))))}</text>`;
+ return `<defs><linearGradient id="forge-grad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p.bg}"/><stop offset="1" stop-color="${p.panel}"/></linearGradient><clipPath id="forge-art"><rect x="${artX}" y="20" width="346" height="${height-40}" rx="12"/></clipPath></defs>
+ <rect width="${width}" height="${height}" rx="18" fill="url(#forge-grad)"/>
+ <rect x="12" y="12" width="${width-24}" height="${height-24}" rx="13" fill="none" stroke="${p.border}" stroke-width="1.5"/>
+ <rect x="16" y="20" width="7" height="${height-40}" rx="3" fill="${p.accent}"/>
+ <g clip-path="url(#forge-art)"><rect x="${artX}" y="20" width="346" height="${height-40}" rx="12" fill="${p.panel}"/>
+ <g transform="translate(${artX+10} 20) scale(.27 .86)" opacity=".45">${frame(spec,1200,320)}</g>
+ <g transform="translate(${artX+13} 24) ${variation===1?'rotate(8 160 130)':variation===2?'rotate(-8 160 130)':''}">${motif(spec)}</g></g>
+ <line x1="${side==='left'?artX+362:artX-16}" x2="${side==='left'?artX+362:artX-16}" y1="34" y2="${height-34}" stroke="${p.border}" stroke-dasharray="3 7"/>
+ <circle cx="${width-45}" cy="${height-42}" r="6" fill="${p.accent2}"/>`;
+}
+function cardFrame(spec:SystemThemeSpec,w:number,h:number,kind:AssetKind):string {
+ const p=spec.pack;const index=ASSET_KINDS.indexOf(kind);
+ return `<rect width="${w}" height="${h}" rx="16" fill="${p.bg}"/><rect x="14" y="14" width="${w-28}" height="${h-28}" rx="11" fill="${p.panel}" stroke="${p.border}" stroke-width="1.4"/>
+ <rect x="14" y="14" width="8" height="${h-28}" rx="3" fill="${p.accent}"/><g transform="translate(1050 -1) scale(.4)" opacity=".3">${motif(spec)}</g>
+ <g transform="translate(${w-110} ${h-42})">${[0,1,2,3,4].map(i=>`<rect x="${i*15}" width="9" height="9" rx="2" fill="${i===index?p.accent:p.border}"/>`).join('')}</g><line x1="45" x2="${w-45}" y1="${h-24}" y2="${h-24}" stroke="${p.border}" opacity=".7"/>`;
+}
+function bannerContent(view:ProfileView,spec:SystemThemeSpec,_width:number):string {
+ const p=spec.pack,font=SYSTEM_FONTS[p.font],side=coverLayout(spec),x=side==='left'?420:side==='center'?600:contentX(spec),anchor=side==='center'?'middle':'start';
+ const handle=clip(view.githubUsername||view.username.replace(/^@/,'')||'yourhandle',30);
+ const lines=wrap(view.heroTitle||view.name||'GitHub profile',24,2);
+ const size=lines.length===1?Math.min(84,Math.max(48,Math.floor((side==='center'?900:side==='left'?700:760-x)/Math.max(1,lines[0].length)*1.26))):51;
+ const title=lines.map((l,i)=>`<text text-anchor="${anchor}" x="${x}" y="${139+i*62}" font-family="${font}" font-size="${size}" font-weight="800" fill="${p.ink}">${xml(l)}</text>`).join('');
+ const role=clip(view.role||'Developer · Builder',49);
+ const sub=clip(view.bio||view.closing||'Build. Learn. Share.',68);
+ return `<text text-anchor="${anchor}" x="${x}" y="57" font-family="${SYSTEM_FONTS.mono}" font-size="17" font-weight="700" letter-spacing="2" fill="${p.accent}">PROFILE / @${xml(handle)}</text>${title}
+ <text text-anchor="${anchor}" x="${x}" y="${lines.length===2?240:205}" font-family="${font}" font-size="23" font-weight="600" fill="${p.ink}">${xml(role)}</text>
+ <text text-anchor="${anchor}" x="${x}" y="${lines.length===2?274:250}" font-family="${SYSTEM_FONTS.sans}" font-size="17" fill="${p.muted}">${xml(sub)}</text>
+ <path d="M${side==='center'?x-31:x} 289H${side==='center'?x+31:x+62}" stroke="${p.accent}" stroke-width="4" stroke-linecap="round"/><text text-anchor="${anchor}" x="${side==='center'?x:x+78}" y="${side==='center'?312:296}" font-family="${SYSTEM_FONTS.mono}" font-size="12" font-weight="700" letter-spacing="2" fill="${p.muted}">${xml(spec.name.toUpperCase())}</text>`;
 }
 
 function aboutContent(view: ProfileView, spec: SystemThemeSpec, width: number): string {
@@ -400,12 +444,16 @@ function projectsContent(view: ProfileView, spec: SystemThemeSpec, width: number
   });
   if (view.closing) {
     lines.push(
-      `<text x="${x0}" y="${y + 6}" font-family="${font}" font-size="17" font-style="italic" fill="${p.muted}">${xml(clip(view.closing, Math.floor((width - x0 - 100) / 9)))}</text>`,
+      `<text x="${x0}" y="${Math.min(y + 6, 495)}" font-family="${font}" font-size="17" font-style="italic" fill="${p.muted}">${xml(clip(view.closing, Math.floor((width - x0 - 100) / 9)))}</text>`,
     );
   }
   return lines.join('\n');
 }
 
+function readableInk(hex:string):string{
+ const c=hex.replace('#','');const rgb=[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+ const lum=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];return lum>.179?'#111111':'#ffffff';
+}
 function stackContent(view: ProfileView, spec: SystemThemeSpec, width: number): string {
   const p = spec.pack;
   const font = SYSTEM_FONTS[spec.pack.font];
@@ -430,7 +478,7 @@ function stackContent(view: ProfileView, spec: SystemThemeSpec, width: number): 
     }
     if (row > 4) return;
     const fill = index % 3 === 0 ? p.accent2 : p.accent;
-    const textFill = p.bg;
+    const textFill = readableInk(fill);
     lines.push(
       `<rect x="${x}" y="${y - 24}" width="${w}" height="38" rx="${spec.family === 'neubrutal' ? 19 : 6}" fill="${fill}"/>` +
         `<text x="${x + w / 2}" y="${y + 1}" text-anchor="middle" font-family="${font}" font-size="${fontPx}" font-weight="700" fill="${textFill}">${xml(label)}</text>`,
@@ -494,22 +542,22 @@ function buildSvg(kind: AssetKind, view: ProfileView, spec: SystemThemeSpec, wid
       `<line x1="${x0}" y1="116" x2="${width - 74}" y2="116" stroke="${p.border}" stroke-width="2"/>` +
       content;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${xml(label)}">${frame(spec, width, height)}${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${xml(label)}">${kind==='banner'?coverFrame(spec,width,height):cardFrame(spec,width,height,kind)}${body}</svg>`;
 }
 
 /** Just the banner SVG, used for in-app poster previews. */
 export function generateThemeBanner(theme: string, profile: Profile): string {
-  const spec = SYSTEM_BY_ID[theme];
+  const spec = artSpec(theme);
   if (!spec) return '';
   return buildSvg('banner', getView(profile), spec, 1200);
 }
 
 /** Real, standalone SVG files for the layout themes. One banner and four section cards. */
 export function generateThemeAssets(theme: string, profile: Profile): ThemeAsset[] {
-  const spec = SYSTEM_BY_ID[theme];
+  const spec = artSpec(theme);
   if (!spec) return [];
   const view = getView(profile);
-  return ASSET_KINDS.map((kind) => ({
+  return (SYSTEM_BY_ID[theme]?ASSET_KINDS:['banner'] as AssetKind[]).map((kind) => ({
     filename: assetFileName(spec.id, kind),
     title: kind === 'banner' ? `${spec.name} banner` : `${spec.name} ${CARD_TITLES[kind].toLowerCase()} card`,
     svg: buildSvg(kind, view, spec, 1200),

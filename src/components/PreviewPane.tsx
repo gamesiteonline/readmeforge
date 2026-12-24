@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, Copy, Download, GitBranch, ShieldCheck } from 'lucide-react';
+import { Check, Copy, Download, GitBranch, ShieldCheck, Smartphone, Monitor, Package, Code } from 'lucide-react';
 import type { ThemeId } from '../lib/types';
 import type { ThemeAsset } from '../lib/svgAssets';
 import { THEME_BY_ID } from '../lib/themes/meta';
@@ -13,6 +13,7 @@ const PREVIEW_SHELL = `<!doctype html>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
     <title>README preview</title>
   </head>
   <body>
@@ -32,6 +33,7 @@ interface PreviewPaneProps {
   assets: ThemeAsset[];
   assetBase: string;
   onDownloadAssets: () => void;
+  onCompleteKit: () => void;
 }
 
 export function PreviewPane({
@@ -45,10 +47,12 @@ export function PreviewPane({
   onDownload,
   assets,
   assetBase,
-  onDownloadAssets,
+  onDownloadAssets,onCompleteKit,
 }: PreviewPaneProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [frameReady, setFrameReady] = useState(false);
+  const [narrow,setNarrow]=useState(false);
+  const [githubStyle,setGithubStyle]=useState(false);
   const themeMeta = THEME_BY_ID[themeId];
 
   const stats = useMemo(() => {
@@ -67,11 +71,11 @@ export function PreviewPane({
     const timer = window.setTimeout(() => {
       const doc = iframe.contentDocument;
       if (!doc) return;
-      applyPreviewDocument(doc, themeId, markdown, assets);
+      applyPreviewDocument(doc, themeId, markdown, assets, githubStyle);
     }, 110);
 
     return () => window.clearTimeout(timer);
-  }, [frameReady, themeId, markdown, assets]);
+  }, [frameReady, themeId, markdown, assets,githubStyle]);
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -129,6 +133,9 @@ export function PreviewPane({
         </div>
 
         <div className="preview__actions">
+          <button type="button" className="btn btn--ghost btn--small" aria-pressed={githubStyle} onClick={()=>{setGithubStyle(!githubStyle);onViewModeChange('preview')}} title="Compare the artwork in a GitHub-style Markdown renderer"><Code size={15}/> {githubStyle?'Studio view':'GitHub view'}</button>
+          <button type="button" className="btn btn--ghost btn--small device-toggle" aria-pressed={narrow} onClick={()=>setNarrow(!narrow)} title="Toggle phone-width preview">{narrow?<Monitor size={15}/>:<Smartphone size={15}/>} {narrow?'Desktop':'Phone'}</button>
+          <button type="button" className="btn btn--ghost btn--small" onClick={onCompleteKit}><Package size={15}/> ZIP kit</button>
           <button
             type="button"
             className="btn btn--primary btn--small preview__copy"
@@ -156,7 +163,7 @@ export function PreviewPane({
               aria-label={`Download the ${assets.length} SVG image files for this theme`}
             >
               <Download size={14} aria-hidden="true" />
-              SVG kit
+              Artwork kit
             </button>
           ) : null}
         </div>
@@ -169,12 +176,12 @@ export function PreviewPane({
             <GitBranch size={12} />
             github.com/<strong>{cleanUsername}</strong>/README.md
           </span>
-          <span className="window-badge">GitHub-safe</span>
+          <span className="window-badge">{githubStyle?'GitHub-style':'Studio styling'}</span>
         </div>
 
         <div className="preview__stage">
           <div
-            className="preview__frame"
+            className={"preview__frame"+(narrow?" preview__frame--narrow":"")}
             id="preview-panel-preview"
             role="tabpanel"
             aria-labelledby="preview-tab-preview"
@@ -184,6 +191,7 @@ export function PreviewPane({
               ref={iframeRef}
               title={`Live preview of the ${themeMeta.name} README`}
               srcDoc={PREVIEW_SHELL}
+              referrerPolicy="no-referrer"
               sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
               onLoad={() => setFrameReady(true)}
             />
@@ -205,7 +213,7 @@ export function PreviewPane({
       <footer className="preview__foot">
         <span>
           <ShieldCheck size={13} aria-hidden="true" />
-          No CSS · no scripts · no classes
+          GitHub-safe export · preview is approximate
         </span>
         {assets.length ? (
           <span className="preview__asset-info" title={assetBase}>

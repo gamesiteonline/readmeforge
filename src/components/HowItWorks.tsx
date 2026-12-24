@@ -12,13 +12,13 @@ const STEPS = [
     number: '02',
     icon: Palette,
     title: 'Pick a world',
-    text: 'Six themes change the layout, type and rhythm, not just the colors. Every scene is built to feel finished.',
+    text: '100 themes change the layout, type and rhythm, not just the colors. Every scene is built to feel finished.',
   },
   {
     number: '03',
     icon: Copy,
     title: 'Copy and publish',
-    text: 'Copy or download README.md, then paste it into the README of a repository named after your GitHub username.',
+    text: 'Download the complete ZIP, commit README.md and its assets/readme folder to a public repository named after your GitHub username.',
   },
 ];
 
@@ -41,7 +41,7 @@ export function HowItWorks() {
               Three steps. <em>Zero code.</em>
             </>
           }
-          lead="ReadmeForge writes GitHub-safe Markdown for you, so the page that lands on your profile is the page you designed."
+          lead="ReadmeForge writes GitHub-safe Markdown for you, with original downloadable artwork. GitHub controls its own Markdown typography and third-party image loading."
         />
 
         <ol className="steps">

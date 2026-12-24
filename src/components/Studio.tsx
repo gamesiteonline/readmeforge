@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
-import { Eye, LockKeyhole, Palette, PenLine, Search } from 'lucide-react';
+import { Eye, LockKeyhole, Palette, PenLine, Search, Star, FilePlus, Save, Upload, Package, Download, Trash2 } from 'lucide-react';
 import type { Profile, ThemeId } from '../lib/types';
 import type { ThemeAsset } from '../lib/svgAssets';
 import { THEMES } from '../lib/themes/meta';
@@ -22,6 +22,8 @@ interface StudioProps {
   assets: ThemeAsset[];
   assetBase: string;
   onDownloadAssets: () => void;
+  onCompleteKit: () => void; onBlank:()=>void; saved:boolean; onSaveDraft:()=>void; onClearDraft:()=>void; onExportProfile:()=>void; onImportProfile:(file:File)=>void;
+  favorites:string[]; onToggleFavorite:(id:ThemeId)=>void;
 }
 
 function familyOf(themeId: ThemeId): string {
@@ -42,10 +44,11 @@ export function Studio({
   onDownload,
   assets,
   assetBase,
-  onDownloadAssets,
+  onDownloadAssets,onCompleteKit,onBlank,saved,onSaveDraft,onClearDraft,onExportProfile,onImportProfile,favorites,onToggleFavorite,
 }: StudioProps) {
   const [query, setQuery] = useState('');
   const [family, setFamily] = useState('all');
+  const [onlyFavorites,setOnlyFavorites]=useState(false);
   const deferredQuery = useDeferredValue(query);
 
   const families = useMemo(
@@ -61,6 +64,7 @@ export function Studio({
   const filtered = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
     return THEMES.filter((item) => {
+      if(onlyFavorites&&!favorites.includes(item.id))return false;
       const itemFamily = familyOf(item.id);
       if (family !== 'all' && itemFamily !== family) return false;
       if (!q) return true;
@@ -68,7 +72,7 @@ export function Studio({
         .toLowerCase()
         .includes(q);
     });
-  }, [deferredQuery, family]);
+  }, [deferredQuery, family,onlyFavorites,favorites]);
 
   return (
     <section id="studio" className="section studio" aria-labelledby="studio-title">
@@ -83,8 +87,7 @@ export function Studio({
               Write it. Pick a world. <em>Ship it.</em>
             </h2>
             <p className="section-heading__lead">
-              Your words on the left, the finished README on the right. Everything updates as you
-              type, and nothing leaves this browser.
+              Write your story, choose the art direction, then export the complete GitHub kit. Drafts are stored only when you choose to save them.
             </p>
           </div>
           <span className="studio__trust">
@@ -93,6 +96,15 @@ export function Studio({
           </span>
         </div>
 
+        <div className="project-toolbar">
+          <button className="btn btn--ghost btn--small" onClick={onBlank}><FilePlus size={15}/> New blank</button>
+          <button className="btn btn--ghost btn--small" onClick={onSaveDraft}><Save size={15}/> Save draft</button>
+          {saved&&<button className="btn btn--ghost btn--small" onClick={onClearDraft}><Trash2 size={14}/> Forget saved draft</button>}
+          <label className="btn btn--ghost btn--small import-label"><Upload size={14}/> Import JSON<input type="file" accept=".json,application/json" aria-label="Import editable profile JSON" onChange={event=>{const file=event.target.files?.[0];if(file)onImportProfile(file);event.target.value='';}}/></label>
+          <button className="btn btn--ghost btn--small" onClick={onExportProfile}><Download size={14}/> Export profile</button>
+          <span className="project-toolbar__spacer"/>
+          <button className="btn btn--primary btn--small" onClick={onCompleteKit}><Package size={16}/> Download complete kit</button>
+        </div>
         <div className="theme-dock" role="group" aria-label="Theme picker">
           <div className="theme-dock__top">
             <span className="theme-dock__label">
@@ -122,6 +134,8 @@ export function Studio({
                 </option>
               ))}
             </select>
+            <button className={'theme-chip favorite-filter'+(onlyFavorites?' is-active':'')} aria-pressed={onlyFavorites} onClick={()=>setOnlyFavorites(v=>!v)}><Star size={14} fill={onlyFavorites?'currentColor':'none'}/> Favorites ({favorites.length})</button>
+            <button className="theme-chip favorite-filter" onClick={()=>onToggleFavorite(theme)} aria-label={favorites.includes(theme)?'Remove selected theme from favorites':'Save selected theme to favorites'}><Star size={15} fill={favorites.includes(theme)?'currentColor':'none'}/></button>
             <span className="theme-dock__count" role="status">
               {filtered.length} shown
             </span>
@@ -156,7 +170,7 @@ export function Studio({
                 type="button"
                 onClick={() => {
                   setQuery('');
-                  setFamily('all');
+                  setFamily('all');setOnlyFavorites(false);
                 }}
               >
                 Show all themes
@@ -178,7 +192,7 @@ export function Studio({
             onDownload={onDownload}
             assets={assets}
             assetBase={assetBase}
-            onDownloadAssets={onDownloadAssets}
+            onDownloadAssets={onDownloadAssets} onCompleteKit={onCompleteKit}
           />
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Search, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Search, X, Star } from 'lucide-react';
 import type { Profile, ThemeId } from '../lib/types';
 import { THEMES } from '../lib/themes/meta';
 import { FAMILY_LABELS, FAMILY_ORDER, SYSTEM_BY_ID } from '../lib/themes/system';
@@ -10,15 +10,18 @@ interface ThemeGalleryProps {
   profile: Profile;
   theme: ThemeId;
   onSelect: (theme: ThemeId) => void;
+  favorites:string[]; onToggleFavorite:(id:ThemeId)=>void;
 }
 
 function familyOf(themeId: ThemeId): string {
   return SYSTEM_BY_ID[themeId]?.family ?? 'classic';
 }
 
-export function ThemeGallery({ profile, theme, onSelect }: ThemeGalleryProps) {
+export function ThemeGallery({ profile, theme, onSelect, favorites,onToggleFavorite }: ThemeGalleryProps) {
   const [query, setQuery] = useState('');
   const [family, setFamily] = useState('all');
+  const [onlyFavorites,setOnlyFavorites]=useState(false);
+  const [limit,setLimit]=useState(18);
   const deferredQuery = useDeferredValue(query);
 
   const families = useMemo(
@@ -34,6 +37,7 @@ export function ThemeGallery({ profile, theme, onSelect }: ThemeGalleryProps) {
   const filtered = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
     return THEMES.map((item, index) => ({ item, index })).filter(({ item }) => {
+      if(onlyFavorites&&!favorites.includes(item.id))return false;
       const itemFamily = familyOf(item.id);
       if (family !== 'all' && itemFamily !== family) return false;
       if (!q) return true;
@@ -41,11 +45,11 @@ export function ThemeGallery({ profile, theme, onSelect }: ThemeGalleryProps) {
         .toLowerCase()
         .includes(q);
     });
-  }, [deferredQuery, family]);
+  }, [deferredQuery, family,onlyFavorites,favorites]);
 
   const clearFilters = () => {
     setQuery('');
-    setFamily('all');
+    setFamily('all');setOnlyFavorites(false);setLimit(18);
   };
 
   return (
@@ -80,10 +84,11 @@ export function ThemeGallery({ profile, theme, onSelect }: ThemeGalleryProps) {
               ) : null}
             </label>
             <p className="gallery__count" role="status">
-              Showing {filtered.length} of {THEMES.length} themes
+              Showing {Math.min(filtered.length,limit)} of {filtered.length} matching themes
             </p>
           </div>
 
+          <button className={'gallery__filter'+(onlyFavorites?' is-active':'')} aria-pressed={onlyFavorites} onClick={()=>{setOnlyFavorites(!onlyFavorites);setLimit(18)}}><Star size={15} fill={onlyFavorites?'currentColor':'none'}/> Favorites ({favorites.length})</button>
           <div className="gallery__filters" role="group" aria-label="Filter themes by family">
             <button
               type="button"
@@ -109,12 +114,12 @@ export function ThemeGallery({ profile, theme, onSelect }: ThemeGalleryProps) {
 
         {filtered.length ? (
           <div className="gallery__grid">
-            {filtered.map(({ item, index }) => {
+            {filtered.slice(0,limit).map(({ item, index }) => {
               const active = theme === item.id;
               const itemFamily = familyOf(item.id);
               return (
+                <div className="theme-card-shell" key={item.id}>
                 <button
-                  key={item.id}
                   type="button"
                   className={`theme-card${active ? ' is-active' : ''}`}
                   onClick={() => onSelect(item.id)}
@@ -123,7 +128,6 @@ export function ThemeGallery({ profile, theme, onSelect }: ThemeGalleryProps) {
                 >
                   <div className="theme-card__preview">
                     <ThemePoster theme={item.id} profile={profile} />
-                    <span className="theme-card__tag">{item.tag}</span>
                     <span className="theme-card__state" aria-hidden="true">
                       {active ? (
                         <>
@@ -144,7 +148,7 @@ export function ThemeGallery({ profile, theme, onSelect }: ThemeGalleryProps) {
                     <span className="theme-card__family">
                       {FAMILY_LABELS[itemFamily] ?? itemFamily}
                     </span>
-                    <p>{item.blurb}</p>
+                    <span className="theme-card__edition">{item.tag}</span><p>{item.blurb}</p>
                     <div className="theme-card__foot">
                       <span className="theme-swatches" aria-hidden="true">
                         {item.palette.map((color) => (
@@ -158,6 +162,8 @@ export function ThemeGallery({ profile, theme, onSelect }: ThemeGalleryProps) {
                     </div>
                   </div>
                 </button>
+                <button className="theme-card__favorite" aria-label={favorites.includes(item.id)?'Unfavorite '+item.name:'Favorite '+item.name} aria-pressed={favorites.includes(item.id)} onClick={()=>onToggleFavorite(item.id)}><Star size={17} fill={favorites.includes(item.id)?'currentColor':'none'}/></button>
+                </div>
               );
             })}
           </div>
@@ -169,6 +175,7 @@ export function ThemeGallery({ profile, theme, onSelect }: ThemeGalleryProps) {
             </button>
           </div>
         )}
+      {filtered.length>limit&&<div className="gallery__more"><button className="btn btn--ghost" onClick={()=>setLimit(n=>n+18)}>Load more themes <ArrowRight size={15}/></button></div>}
       </div>
     </section>
   );

@@ -12,6 +12,7 @@ import { Studio } from './components/Studio';
 import { ThemeGallery } from './components/ThemeGallery';
 import { HowItWorks } from './components/HowItWorks';
 import { Footer } from './components/Footer';
+import { blankProfile, parseWorkspace, readSavedDraft, readFavorites, makeCompleteKit, DRAFT_KEY, FAVORITES_KEY } from './lib/workspace';
 import type { ViewMode } from './components/PreviewPane';
 
 interface ToastState {
@@ -53,8 +54,11 @@ function prefersReducedMotion(): boolean {
 }
 
 export default function App() {
-  const [profile, setProfile] = useState<Profile>(() => createFahadProfile());
-  const [theme, setTheme] = useState<ThemeId>('cosmic');
+  const [restored] = useState(() => { try {return readSavedDraft(localStorage)} catch {return null} });
+  const [profile, setProfile] = useState<Profile>(() => restored?.profile ?? createFahadProfile());
+  const [theme, setTheme] = useState<ThemeId>(restored?.theme ?? 'cosmic');
+  const [favorites, setFavorites] = useState<string[]>(() => {try{return readFavorites(localStorage)}catch{return []}});
+  const [saved, setSaved] = useState(Boolean(restored));
   const [viewMode, setViewMode] = useState<ViewMode>('preview');
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -88,6 +92,16 @@ export default function App() {
     showToast('Fahad’s example is loaded.');
   }, [showToast]);
 
+  const handleBlank = useCallback(() => {setProfile(blankProfile());showToast('New blank profile.');}, [showToast]);
+  const toggleFavorite = useCallback((id:ThemeId) => {
+    setFavorites(current=>{const next=current.includes(id)?current.filter(x=>x!==id):[...current,id];try{localStorage.setItem(FAVORITES_KEY,JSON.stringify(next))}catch{}return next;});
+  },[]);
+  const saveDraft=useCallback(()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify({profile,theme}));setSaved(true);showToast('Draft saved on this device.')}catch{showToast('Could not save the draft. Storage may be blocked.','error')}},[profile,theme,showToast]);
+  const clearDraft=useCallback(()=>{try{localStorage.removeItem(DRAFT_KEY);setSaved(false);showToast('Saved draft removed. Current editor preserved.')}catch{showToast('Could not clear storage.','error')}},[showToast]);
+  const downloadFile=useCallback((data:BlobPart,name:string,type:string)=>{const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);},[]);
+  const exportProfile=useCallback(()=>{downloadFile(JSON.stringify({profile,theme},null,2),'readmeforge-profile.json','application/json');showToast('Editable profile exported. Keep it private if it contains contact details.');},[profile,theme,downloadFile,showToast]);
+  const importProfile=useCallback(async(file:File)=>{try{if(file.size>512000)throw new Error('File too large');const next=parseWorkspace(await file.text());setProfile(next.profile);setTheme(next.theme);showToast('Profile imported.')}catch{showToast('Invalid or oversized ReadmeForge profile file.','error')}},[showToast]);
+  const completeKit=useCallback(()=>{downloadFile(makeCompleteKit(markdown,assets),'readmeforge-'+theme+'-complete.zip','application/zip');showToast('Complete kit downloaded: README and artwork.');},[markdown,assets,theme,downloadFile,showToast]);
   const handleThemeChange = useCallback((next: ThemeId) => {
     setTheme(next);
   }, []);
@@ -168,8 +182,17 @@ export default function App() {
           assets={assets}
           assetBase={assetBase}
           onDownloadAssets={handleDownloadAssets}
+          onCompleteKit={completeKit}
+          onBlank={handleBlank}
+          saved={saved}
+          onSaveDraft={saveDraft}
+          onClearDraft={clearDraft}
+          onExportProfile={exportProfile}
+          onImportProfile={importProfile}
+          favorites={favorites}
+          onToggleFavorite={toggleFavorite}
         />
-        <ThemeGallery profile={profile} theme={theme} onSelect={handleGallerySelect} />
+        <ThemeGallery profile={profile} theme={theme} onSelect={handleGallerySelect} favorites={favorites} onToggleFavorite={toggleFavorite} />
         <HowItWorks />
       </main>
       <Footer />

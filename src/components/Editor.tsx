@@ -505,7 +505,7 @@ export function Editor({ profile, onChange, onLoadExample }: EditorProps) {
             id="field-asset-base"
             label="SVG base URL"
             optional
-            hint="Layout themes point to SVG banners and cards. Commit the downloaded SVG kit to assets/readme/ in your profile repo, or enter another base URL here. Leave empty to use the default raw GitHub path."
+            hint="All themes use a downloadable SVG cover; layout themes also have section cards. Commit the downloaded SVG kit to assets/readme/ in your profile repo, or enter another base URL here. Leave empty to use the default raw GitHub path."
           >
             <input
               id="field-asset-base"

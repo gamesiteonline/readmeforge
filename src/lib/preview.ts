@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import type { ThemeId } from './types';
+import { FORGE_BASE } from './forgeArt';
 import { KIT_ART_BASE, HOSTED_ART_BASE } from './svgAssets';
 
 const ALLOWED_TAGS = [
@@ -103,7 +104,7 @@ function installHooks(): void {
 
     if (element.tagName === 'SOURCE') {
       const srcset = element.getAttribute('srcset');
-      if (!srcset || !/^https?:\/\//i.test(srcset.trim())) {
+      if (!srcset || !(/^(?:https?:\/\/[^\s,]+|\.\/assets\/readme\/[a-z0-9-]+\.svg)$/i.test(srcset.trim()))) {
         element.removeAttribute('srcset');
       }
     }
@@ -167,10 +168,16 @@ export function applyPreviewDocument(
     for (const asset of assets) {
       const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(asset.svg)}`;
       html = html.replace(
-        new RegExp(`src="(?:${escapeRegExp(KIT_ART_BASE)}|${escapeRegExp(HOSTED_ART_BASE)})${escapeRegExp(asset.filename)}"`, 'g'),
-        `src="${dataUrl}"`,
+        new RegExp(`(src|srcset)="(?:${escapeRegExp(KIT_ART_BASE)}|${escapeRegExp(HOSTED_ART_BASE)}|${escapeRegExp(FORGE_BASE)})${escapeRegExp(asset.filename)}"`, 'g'),
+        (_full,attribute:string)=>`${attribute}="${dataUrl}"`,
       );
     }
     root.innerHTML = html;
+    for(const picture of Array.from(root.querySelectorAll('picture'))) {
+      const source=picture.querySelector('source[media*="dark"]');
+      const img=picture.querySelector('img');
+      if(img && source && dark){const src=source.getAttribute('srcset');if(src)img.setAttribute('src',src);}
+      picture.querySelectorAll('source').forEach(el=>el.remove());
+    }
   }
 }

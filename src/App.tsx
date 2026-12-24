@@ -5,6 +5,8 @@ import type { Profile, ThemeId } from './lib/types';
 import { generateGitHubReadme, type ExportMode } from './lib/githubExport';
 import { generateThemeAssets, generateHostedThemeAssets, HOSTED_ART_BASE, KIT_ART_BASE } from './lib/svgAssets';
 import { createZip } from './lib/zip';
+import { DesignStudio } from './components/DesignStudio';
+import { DOC_KEY, parseDesign } from './lib/forgeStudio';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Studio } from './components/Studio';
@@ -54,7 +56,8 @@ function prefersReducedMotion(): boolean {
 
 export default function App() {
   const [restored] = useState(() => { try {return readSavedDraft(localStorage)} catch {return null} });
-  const [profile, setProfile] = useState<Profile>(() => restored?.profile ?? createFahadProfile());
+  const [profile, setProfile] = useState<Profile>(() => {try { const current=localStorage.getItem(DOC_KEY); if(current)return parseDesign(current).profile; }catch{} return restored?.profile ?? createFahadProfile();});
+  const [classic,setClassic]=useState(false);
   const [theme, setTheme] = useState<ThemeId>(restored?.theme ?? 'cosmic');
   const [favorites, setFavorites] = useState<string[]>(() => {try{return readFavorites(localStorage)}catch{return []}});
   const [saved, setSaved] = useState(Boolean(restored));
@@ -162,6 +165,8 @@ export default function App() {
 
   return (
     <div className="app" id="top">
+      {classic ? <>
+      <button className="f3-return" onClick={()=>{setClassic(false);window.scrollTo(0,0)}}>← Return to Studio 3.0</button>
       <a className="skip-link" href="#studio">
         Skip to the studio
       </a>
@@ -199,6 +204,7 @@ export default function App() {
         <HowItWorks />
       </main>
       <Footer />
+      </> : <DesignStudio profile={profile} onProfileChange={setProfile} onLegacy={()=>{setClassic(true);window.scrollTo(0,0)}} notify={(message,error)=>showToast(message,error?'error':'ok')}/>}
 
       <div className="toast-wrap" role="status" aria-live="polite" aria-atomic="true">
         {toast ? (

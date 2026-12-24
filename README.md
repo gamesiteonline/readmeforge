@@ -1,68 +1,68 @@
-# ReadmeForge Studio 2.1
+# ReadmeForge Studio 3.0
 
-ReadmeForge is a public, single-page GitHub profile README builder. Pick a complete theme, edit your story, watch the README update live, then copy or download a GitHub-safe `README.md`. No login. No backend. Everything runs in the browser.
+**Your code. Your identity. Beyond a banner.**
 
-**Live site:** [https://gamesiteonline.github.io/readmeforge/](https://gamesiteonline.github.io/readmeforge/)
+ReadmeForge is a browser-based design engine for GitHub profile and repository READMEs. Create a distinct document composition, select a visual identity, edit individual blocks and generate GitHub-compatible Markdown and SVG files. No account, server or API key is required to use the editor.
 
-Fahad Mohamed's profile is loaded as the starting example. Cosmic Void stays the default theme, inspired by his live profile at [gamesiteonline/gamesiteonline](https://github.com/gamesiteonline/gamesiteonline).
+**[Launch ReadmeForge Studio](https://gamesiteonline.github.io/readmeforge/)** · Developed by Fahad Mohammed / GameSite Online
 
-## What is in the app
+## What's new
 
-- **Editor:** display name, GitHub username, big title line, role, bio, email, website, GitHub URL, optional X and LinkedIn URLs, skills, projects (name, description, link, optional progress), Now / Next / Open to lines, closing line, Game Site Online section, and optional project links.
-- **100 refreshed themes:** 6 hand-built classic themes (Cosmic Void, Brutalist, Terminal, Editorial, Botanical, Neon Arcade) plus 94 layout themes built from 27 layout families and 94 palette/type packs.
-- **Layout families:** Blueprint, Pixel Quest, Film Noir, Solar, Neubrutalism, Split, Timeline, Mosaic, Zine, Minimal, Resume, Dashboard, Magazine, Ticket, Atlas, Newspaper, Signal, Arcana, Lab Notes, Recipe Card, Dojo, Harbor Log, Exhibit, Playbill, Training Log, Library Card, and Arena. Each family changes the document structure, headings, tables, and section order, not only the colors. Themes that share a family use different structural variants: work-first, profile-first, dossier, interview, programme, field log, column, broadcast schedule, card spread, experiment log, recipe method, training forms, catalogue card, match report, and more. Every family has two to four palettes/style packs.
-- **Named themes include:** Blueprint, Blueprint Light, Pixel Quest, Pixel Dungeon, Pixel Sunset, Film Noir, Film Noir Sepia, Solar, Solar Grove, Neubrutalism, Neubrutalism Candy, Neubrutalism Mint, Split Slate, Split Paper, Split Plum, Milestone, Roadmap, Timeline Mono, Mosaic Indigo, Mosaic Clay, Mosaic Cream, Zine Riot, Zine Acid, Minimal Ink, Minimal Sage, Minimal Night, Resume, Resume Mono, Resume Slate, Resume Sage, Pulse, Pulse Slate, Pulse Amber, Pulse Mint, Cover Story, Cover Story Night, Cover Story Press, Cover Story Olive, Boarding Pass, Backstage Pass, Festival Pass, Day Pass, Field Atlas, Field Atlas Night, Field Atlas Ember, Field Atlas Moss, Broadsheet, Broadsheet Night, Broadsheet Wire, Broadsheet Sepia, Signal, Signal Tape, Signal Night, Signal Mint, Arcana, Arcana Rose, Arcana Bone, Arcana Night, Lab Notes, Lab Notes Dark, Lab Notes Mint, Lab Notes Amber, Recipe Card, Recipe Card Night, Recipe Card Herb, Recipe Card Chili, Dojo, Dojo Night, Dojo Ember, Dojo Jade, Harbor Log, Harbor Log Night, Harbor Log Dusk, Harbor Log Chart, Exhibit, Exhibit Night, Exhibit Sand, Exhibit Rose, Playbill, Playbill Night, Playbill Gold, Playbill Rose, Training Log, Training Log Lime, Training Log Coral, Training Log Night, Library Card, Library Card Night, Library Card Green, Library Card Blue, Matchday, Matchday Night, Matchday Sky, and Matchday Red.
-- **Large-library picker:** search the theme dock by name, mood, or family, filter with the family menu, and use the gallery search plus family filters. The gallery renders posters lazily and memoizes cards for speed on desktop and mobile.
-- **Live preview:** updates as you type; switch GitHub-style light/dark appearance and simulate phone-width preview. The Markdown tab shows the selected output. GitHub controls the actual page appearance.
-- **Actions:** New blank, restore the sample, save/forget an on-device draft, import/export JSON, copy or download Markdown, download SVG artwork, and export a complete ZIP containing README.md, all required local assets and installation notes.
-- **Local workspace:** the editor stays in memory by default. Save a draft explicitly in local storage, clear it whenever you wish, or import/export an editable JSON profile. Favorites remain on this browser. No account or app backend; the default hosted artwork is independent of profile details.
-- **No fake content:** there are no invented users, testimonials, or stats. The live-activity link opens the GitHub profile instead of inventing or caching metrics.
+- 25 original layout families, each with four content arrangements and ten palettes: 100 structural arrangements, 1,000 selectable combinations. Color variants are not advertised as 1,000 unique layouts.
+- All 100 Studio 2.1 themes remain in **Classic**. All original `art/v2.1/` image URLs remain deployed.
+- Personal portfolios, arcade quest logs, terminal profiles, magazines, dashboards, film credits, blueprints, research notes, pixel inventories, résumés, passports, minimal text pages, product launches, documentation, open source projects, app releases and learning guides.
+- Modular blocks: add, duplicate, remove, rearrange by drag or buttons, select presentation and image width, edit text, undo/redo, save drafts and import/export design JSON.
+- Art laboratory: personalized SVG covers with 32 graphic forms, typography, title, subtitle, height, palette, alignment, animated accent and light/dark identity board.
+- Public GitHub user and owned repository import; choose public projects and add real language metadata. No invented metrics or private GitHub access.
+- Searchable technology catalog, social links, project gallery, code, documentation, roadmap, collapsible notes, badges, optional public widgets, and automated profile kits.
+- Mobile editing, real generated images in a sanitized GitHub-style preview, dark/light and narrow preview switches, and Markdown view.
 
-## Real GitHub artwork (2.1)
+## Three export modes
 
-GitHub controls the background, fonts, tables and spacing of a README. The preview uses GitHub-style light and dark appearance rather than a custom theme stylesheet. Theme colors live inside genuine image files, so even the yellow Neubrutalism artwork remains yellow when the page is dark.
+| Mode | What you receive | How to use |
+| --- | --- | --- |
+| Copy-ready | Native Markdown and pre-published generic design cover | Copy into your README. No personal artwork upload is necessary. |
+| Personalized ZIP | README, generated SVGs, editable design JSON and instructions | Extract the archive and upload README.md plus **all** files under `assets/readme/` together. |
+| Live profile kit | Personalized ZIP plus selected GitHub Actions workflows and scripts | Upload the generated files, enable Actions and run the workflow manually. The game needs Issues enabled and assumes a username/username profile repository. |
 
-- **Copy-ready** (default): paste the generated Markdown into any GitHub README. The color artwork is served by ReadmeForge itself at versioned, public URLs. No personal data is embedded in the hosted artwork. Native Markdown supplies your name, projects, skills and links; no external badge or live-stats image service is required.
-- **Personalized kit**: select this preview mode to see your customized artwork, then download the ZIP. Extract it and upload the README and the complete assets/readme folder together in the destination repository. Relative paths work on any branch or in a directory, provided the folder stays next to its README.
-- **Native GitHub rendering**: the host decides its light/dark background and styling. Only the artwork itself can have custom colors, borders, typography and decorations. Optional activity is linked to the public GitHub profile rather than appearing as unreliable external charts.
+Personal artwork remains local until you upload it. Keep the optional editable JSON private if it contains contact details; do not commit it unless intended. All local artwork uses relative paths so it works on the selected branch. Copy-ready covers use stable versioned HTTPS URLs. The Classic editor preserves its existing v2.1 export format and draft/favorites; the new studio has separate local design storage and can import older profile JSON.
 
-The build generates and publishes the actual hosted SVG files for all 100 themes. The site does not upload personal profile details. Personalized SVGs are generated in your own browser.
+## Widget reliability and automation
 
-## GitHub-safe output
+Optional widgets include statistics, streak, top languages, technology icons, badges, visitor-request counters, typing, coding time, listening-status images, quotes, blog and support links. Public service data and uptime are not guaranteed, and requests are visible to providers. Visitor counters need not count unique people. The preview may show provider images; external images are never mandatory for normal layouts.
 
-Every theme writes Markdown that renders on github.com:
+The shared trophy, activity-graph and contributor-stats endpoints returned payment errors during the release audit. Instead, the Live kit can calculate original milestone awards (not official GitHub achievements), a chart of recent public events and top public owned repositories by stars using the public GitHub API. Stats show the snapshot date. No data is invented; unrefreshed art shows a pending message. The repository scan is bounded to 1,000 public owned repositories; recent event counts come from up to the latest 100 public events returned, not all contributions. The refresh workflow uses GitHub's repository token and pinned action commits; it refreshes the selected local assets. Contribution snake uses the upstream [Platane/snk](https://github.com/Platane/snk) action. The issue-based tic-tac-toe game validates a numbered move from an opened issue, plays a deterministic bot move, and renders a board; it does not execute the issue body. A finished board can be reset. No workflow is installed into anybody's repository by this website.
 
-- No `<style>`, `<script>`, `class`, `style`, event handlers, CSS, or JavaScript.
-- Only GitHub-friendly Markdown and simple HTML (headings, tables, links, code and images).
-- Every HTML `<img>` has non-empty alt text and `loading="lazy"`.
-- Image URLs are hosted HTTPS or local relative paths; links use http(s) or mailto.
-- User text is escaped before it reaches the Markdown and SVG files.
-- Skills stay readable as text rather than depending on remote badge services.
+Live workflows are opt-in; users must enable Actions, allow the repository's workflow to commit generated files, and manually verify their first run. Scheduled runs can be delayed or disabled on inactive repositories. No paid service is required by the editor.
 
-The preview renders the same Markdown with `marked` and DOMPurify into a sandboxed inline iframe. The iframe has no script permission. The parent page writes sanitized HTML and a GitHub-style light or dark approximation into it, using exactly the exported artwork.
+## GitHub compatibility
 
-## Run locally
+GitHub decides the page background, body fonts and responsive container. All custom artwork lives in SVG files, not CSS inside README.md. Native Markdown and safe HTML keep text, links and project details accessible. Image blocks have alt text, input is escaped, and the preview uses DOMPurify and a sandboxed iframe without script privileges. The preview is an approximation, not the GitHub website itself. Artwork sizes and chosen presentation affect supported blocks; table layouts may scroll on small screens. No CSS, JS, classes or inline styles are exported into the README itself. Optional external providers or user-supplied image URLs can fail; the core copy-ready and local-art kits do not require them.
 
-Needs Node.js 20.19+ (or 22.12+) and npm. Tested on Node 24.
+## Development
 
-```bash
+```sh
 npm install
 npm run dev
+npm test
+npm run build
 ```
 
-Open `http://localhost:3000`.
+The static site is deployed by GitHub Pages Actions. The Vite build emits both `art/v2.1/` (476 legacy assets) and `art/v3/` (250 new hosted covers). Preserve the old URLs on every deployment. For a different Pages origin, update the Vite base and hosted artwork base constants.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the local Vite server on port 3000. |
-| `npm run build` | Type-check and build the static site into `dist/`. |
-| `npm run preview` | Serve the built site on port 3000. |
-| `npm test` | Run tests for Markdown safety, SVG assets, zip output, and preview rendering across every theme. |
+## References and credits
 
-## Deploy
+The architecture and artwork in Studio 3.0 are original. These public examples informed our feature and layout research; we did not copy their personal content, images, or GPL application source.
 
-ReadmeForge is live at **[https://gamesiteonline.github.io/readmeforge/](https://gamesiteonline.github.io/readmeforge/)**, hosted with GitHub Pages from [gamesiteonline/readmeforge](https://github.com/gamesiteonline/readmeforge).
+- [MaxRohowsky/best-github-profile-readme](https://github.com/MaxRohowsky/best-github-profile-readme)
+- [Capsule Render](https://github.com/kyechan99/capsule-render)
+- [GPRM](https://github.com/VishwaGauravIn/github-profile-readme-maker)
+- [Awesome README](https://github.com/matiassingers/awesome-readme)
+- [Awesome GitHub Profile README](https://github.com/abhisheknaiidu/awesome-github-profile-readme)
+- [Salesp07 profile](https://github.com/salesp07/salesp07)
+- [Andrew6rant profile](https://github.com/Andrew6rant/Andrew6rant)
+- [Zzetao gallery](https://zzetao.github.io/awesome-github-profile/)
 
-The site is a static build. `vite.config.ts` sets `base: '/readmeforge/'` so assets load from the project subpath. On every push to `main`, `.github/workflows/deploy.yml` installs dependencies, runs the tests, builds `dist/`, and deploys it with `actions/upload-pages-artifact` and `actions/deploy-pages`. Pages uses the GitHub Actions source. The workflow needs `pages: write` and `id-token: write` permissions.
+Optional provider credits: [GitHub Readme Stats](https://github.com/anuraghazra/github-readme-stats), [GitHub Readme Streak Stats](https://github.com/DenverCoder1/github-readme-streak-stats), [Readme Typing SVG](https://github.com/DenverCoder1/readme-typing-svg), [Shields.io](https://shields.io/), [Skill Icons](https://github.com/tandpfun/skill-icons), [GitHub Profile Views Counter](https://github.com/antonkomarev/github-profile-views-counter), [GitHub Readme Quotes](https://github.com/PiyushSuthar/github-readme-quotes) and [Platane/snk](https://github.com/Platane/snk).
 
-To deploy to another repository, change `base` in `vite.config.ts` and `HOSTED_ART_BASE` in `src/lib/svgAssets.ts` to the new site location, push to `main`, and set **Settings → Pages → Source** to **GitHub Actions**.
+See [GitHub formatting documentation](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github) for supported Markdown behavior.

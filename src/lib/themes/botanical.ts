@@ -1,3 +1,4 @@
+import { assetUrl } from '../svgAssets';
 import {
   badgeUrl,
   escapeHtml,
@@ -8,7 +9,7 @@ import {
 } from '../format';
 import { chunk, categorizeSkills, iconUrl } from '../skills';
 import type { ProfileView } from '../view';
-import { CAPSULE, STATS_CARD, STREAK_CARD } from './endpoints';
+import { STATS_CARD, STREAK_CARD } from './endpoints';
 
 const SAGE = '3F5B43';
 const LEAF = '55735B';
@@ -43,20 +44,7 @@ export function generateBotanical(view: ProfileView): string {
   const blocks: string[] = ['<!-- Forged with ReadmeForge · Botanical -->'];
 
   // A warm sage-and-cream banner keeps the header solid while images load.
-  const titleSize = view.heroTitle.length > 24 ? 36 : view.heroTitle.length > 12 ? 50 : 72;
-  const banner = withQuery(CAPSULE, {
-    type: 'soft',
-    color: '0:F3EAD8,55:E4DAC4,100:B7CBAE',
-    height: 190,
-    section: 'header',
-    text: view.heroTitle,
-    fontSize: titleSize,
-    fontColor: '2F4A36',
-    desc: view.role || undefined,
-    descSize: 18,
-    descAlignY: 72,
-    animation: 'twinkling',
-  });
+  const banner = assetUrl(view, 'botanical', 'banner');
   blocks.push(
     center(
       banner,

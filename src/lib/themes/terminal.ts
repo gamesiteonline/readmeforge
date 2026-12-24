@@ -1,3 +1,4 @@
+import { assetUrl } from '../svgAssets';
 import {
   badgeUrl,
   codeBlock,
@@ -13,7 +14,7 @@ import type { ProfileView } from '../view';
 import { genericTypingLines } from '../view';
 import {
   ACTIVITY_GRAPH,
-  CAPSULE,
+
   STATS_CARD,
   STREAK_CARD,
 } from './endpoints';
@@ -53,17 +54,7 @@ function contactBadge(
 export function generateTerminal(view: ProfileView): string {
   const blocks: string[] = ['<!-- Forged with ReadmeForge · Terminal -->'];
 
-  const bannerSize = view.heroTitle.length > 12 ? 42 : 58;
-  const banner = withQuery(CAPSULE, {
-    type: 'rect',
-    color: '0:000000,100:001a0d',
-    height: 170,
-    section: 'header',
-    text: view.heroTitle,
-    fontSize: bannerSize,
-    fontColor: GREEN,
-    animation: 'twinkling',
-  });
+  const banner = assetUrl(view, 'terminal', 'banner');
   blocks.push(
     centeredImage(
       banner,

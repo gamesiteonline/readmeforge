@@ -1,3 +1,4 @@
+import { assetUrl } from '../svgAssets';
 import {
   badgeUrl,
   escapeHtml,
@@ -51,20 +52,7 @@ function neonBadge(
 export function generateNeon(view: ProfileView): string {
   const blocks: string[] = ['<!-- Forged with ReadmeForge · Neon Arcade -->'];
 
-  const bannerSize = view.heroTitle.length > 12 ? 46 : view.heroTitle.length > 9 ? 58 : 72;
-  const banner = withQuery(CAPSULE, {
-    type: 'waving',
-    color: '0:12082b,35:7b2cff,70:ff3fd8,100:25f4ff',
-    height: 230,
-    section: 'header',
-    text: view.heroTitle,
-    fontSize: bannerSize,
-    fontColor: 'ffffff',
-    desc: view.role || undefined,
-    descSize: 18,
-    descAlignY: 74,
-    animation: 'twinkling',
-  });
+  const banner = assetUrl(view, 'neon', 'banner');
   blocks.push(center(banner, `${view.displayName}${view.role ? `, ${view.role}` : ''}. A neon arcade banner in pink, violet and cyan.`, '100%'));
   blocks.push('<p align="center"><code>PLAYER ONE // READY</code></p>');
 

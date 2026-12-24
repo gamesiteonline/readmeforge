@@ -17,7 +17,17 @@ export type LayoutFamily =
   | 'ticket'
   | 'atlas'
   | 'newspaper'
-  | 'signal';
+  | 'signal'
+  | 'arcana'
+  | 'lab'
+  | 'recipe'
+  | 'dojo'
+  | 'harbor'
+  | 'exhibit'
+  | 'playbill'
+  | 'training'
+  | 'library'
+  | 'arena';
 
 export const FAMILY_LABELS: Record<string, string> = {
   classic: 'Classic',
@@ -38,6 +48,16 @@ export const FAMILY_LABELS: Record<string, string> = {
   atlas: 'Atlas',
   newspaper: 'Newspaper',
   signal: 'Signal',
+  arcana: 'Arcana',
+  lab: 'Lab Notes',
+  recipe: 'Recipe Card',
+  dojo: 'Dojo',
+  harbor: 'Harbor Log',
+  exhibit: 'Exhibit',
+  playbill: 'Playbill',
+  training: 'Training Log',
+  library: 'Library Card',
+  arena: 'Arena',
 };
 
 export const FAMILY_ORDER: string[] = [
@@ -59,6 +79,16 @@ export const FAMILY_ORDER: string[] = [
   'atlas',
   'newspaper',
   'signal',
+  'arcana',
+  'lab',
+  'recipe',
+  'dojo',
+  'harbor',
+  'exhibit',
+  'playbill',
+  'training',
+  'library',
+  'arena',
 ];
 
 export type ThemeFont = 'sans' | 'serif' | 'mono' | 'display';
@@ -161,6 +191,46 @@ export const STYLE_PACKS: Record<string, StylePack> = {
   'sg-tape': pack('sg-tape', 'mono', false, '#f4f0e6', '#fffdf7', '#201a14', '#c2410c', '#1d4ed8', '#7a6c5c', '#d9cdb9'),
   'sg-night': pack('sg-night', 'sans', true, '#0d0f24', '#171b3a', '#eef0ff', '#a78bfa', '#22d3ee', '#9ea3c8', '#333a72'),
   'sg-mint': pack('sg-mint', 'sans', false, '#eefcf6', '#ffffff', '#083329', '#0d9488', '#db2777', '#5a8076', '#b8e3d6'),
+  'ar-ink': pack('ar-ink', 'serif', true, '#141126', '#1e1a38', '#f5efff', '#c4b5fd', '#fbbf24', '#a59bc4', '#3a3360'),
+  'ar-rose': pack('ar-rose', 'serif', true, '#23111f', '#31182c', '#ffeef8', '#fb7185', '#f0abfc', '#c9a3bb', '#5b2c4d'),
+  'ar-bone': pack('ar-bone', 'serif', false, '#f3eee2', '#fffaf0', '#241d14', '#7c3aed', '#b45309', '#7a6c5c', '#d8cbb4'),
+  'ar-night': pack('ar-night', 'serif', true, '#0a1420', '#122233', '#eef8ff', '#5eead4', '#f0abfc', '#94b0c4', '#274458'),
+  'lb-paper': pack('lb-paper', 'mono', false, '#f4f8f5', '#ffffff', '#14231b', '#0f766e', '#9333ea', '#5e746b', '#c6dbd2'),
+  'lb-dark': pack('lb-dark', 'mono', true, '#0b1412', '#12211d', '#eafff7', '#34d399', '#facc15', '#8fb3a7', '#285045'),
+  'lb-mint': pack('lb-mint', 'mono', false, '#eefcf6', '#ffffff', '#073329', '#059669', '#ea580c', '#557d72', '#b4e3d4'),
+  'lb-amber': pack('lb-amber', 'mono', false, '#fff7e6', '#ffffff', '#2d1e08', '#b45309', '#0f766e', '#806b4d', '#ecd4a8'),
+  'rc-cream': pack('rc-cream', 'sans', false, '#fff8ec', '#fffdf8', '#332211', '#c2410c', '#15803d', '#8a6f58', '#ead6bd'),
+  'rc-night': pack('rc-night', 'sans', true, '#1b1210', '#2a1b17', '#fff3e8', '#fb923c', '#86efac', '#c2a394', '#54372e'),
+  'rc-herb': pack('rc-herb', 'sans', false, '#f2f7ec', '#ffffff', '#1e2d16', '#4d7c0f', '#c2410c', '#6f7f63', '#cfddba'),
+  'rc-chili': pack('rc-chili', 'sans', false, '#fff1ed', '#ffffff', '#3a120b', '#dc2626', '#ca8a04', '#8b5e56', '#f1cdc4'),
+  'dj-ink': pack('dj-ink', 'serif', false, '#f4f1e8', '#fffdf7', '#151515', '#b91c1c', '#1f2937', '#6b655b', '#d4cdbe'),
+  'dj-night': pack('dj-night', 'serif', true, '#101014', '#191a22', '#f4f1e8', '#ef4444', '#eab308', '#a6a29a', '#343540'),
+  'dj-ember': pack('dj-ember', 'serif', true, '#1d0f0d', '#2b1713', '#fff0e8', '#f97316', '#fde047', '#bfa092', '#55312a'),
+  'dj-jade': pack('dj-jade', 'serif', true, '#0b1a16', '#122923', '#effff8', '#2dd4bf', '#fbbf24', '#8cb5a8', '#28584d'),
+  'hb-sail': pack('hb-sail', 'sans', false, '#eef5f7', '#ffffff', '#13262f', '#0e7490', '#b45309', '#5f7680', '#bfd5dd'),
+  'hb-night': pack('hb-night', 'sans', true, '#081823', '#0f2635', '#ecf8ff', '#38bdf8', '#fb7185', '#8eb0c2', '#24475c'),
+  'hb-dusk': pack('hb-dusk', 'sans', true, '#1a1426', '#261d38', '#fbf0ff', '#fbbf24', '#fb7185', '#b3a2c7', '#45355f'),
+  'hb-chart': pack('hb-chart', 'sans', false, '#f8f3e5', '#fffdf7', '#1f2a33', '#1d4ed8', '#0f766e', '#6d746b', '#d9cfba'),
+  'ex-white': pack('ex-white', 'serif', false, '#f7f7f5', '#ffffff', '#141414', '#111111', '#e11d48', '#6b6b6b', '#d6d6d2'),
+  'ex-night': pack('ex-night', 'serif', true, '#111113', '#1b1b1f', '#f4f1ea', '#f4f1ea', '#f59e0b', '#a8a39a', '#36353b'),
+  'ex-sand': pack('ex-sand', 'serif', false, '#f3ebdd', '#fffaf1', '#33261a', '#9a3412', '#0f766e', '#82705d', '#dccab2'),
+  'ex-rose': pack('ex-rose', 'serif', false, '#fdf1f4', '#fffafc', '#2c1520', '#be185d', '#7c3aed', '#7e5d6a', '#efcbd7'),
+  'pb-cream': pack('pb-cream', 'serif', false, '#f6efe0', '#fffaf0', '#201810', '#b91c1c', '#a16207', '#7a6a57', '#d9c8ac'),
+  'pb-night': pack('pb-night', 'serif', true, '#140f1c', '#1f172b', '#fdf2ff', '#f0abfc', '#fbbf24', '#b5a4c2', '#3e3150'),
+  'pb-gold': pack('pb-gold', 'serif', true, '#1b1508', '#2a200d', '#fff9e8', '#fbbf24', '#fb7185', '#bfae8c', '#574420'),
+  'pb-rose': pack('pb-rose', 'serif', false, '#fbeff3', '#fffafc', '#2d1420', '#be123c', '#a21caf', '#80606d', '#eccbd7'),
+  'tr-chalk': pack('tr-chalk', 'sans', true, '#121417', '#1c2025', '#f5f7f9', '#a3e635', '#38bdf8', '#98a2ad', '#343c46'),
+  'tr-lime': pack('tr-lime', 'sans', true, '#0c1a10', '#13281a', '#f1fff4', '#84cc16', '#facc15', '#8fb39a', '#2b5637'),
+  'tr-coral': pack('tr-coral', 'sans', false, '#fff3ef', '#ffffff', '#331611', '#f97316', '#0f766e', '#8b665d', '#f0cdc2'),
+  'tr-night': pack('tr-night', 'sans', true, '#0b1220', '#13203a', '#eef4ff', '#60a5fa', '#fb7185', '#98a8c4', '#2f4470'),
+  'lc-tan': pack('lc-tan', 'serif', false, '#f2eadb', '#fffaf1', '#2c2116', '#7c2d12', '#1f4e5f', '#7d6d5a', '#d8c7ae'),
+  'lc-night': pack('lc-night', 'serif', true, '#14120f', '#1e1b16', '#f8f1e3', '#e2b96f', '#7dd3fc', '#b3a58f', '#3d372d'),
+  'lc-green': pack('lc-green', 'serif', false, '#eef4ec', '#ffffff', '#1a2d20', '#166534', '#b45309', '#63786b', '#c9d9ca'),
+  'lc-blue': pack('lc-blue', 'serif', false, '#eef3fb', '#ffffff', '#12233f', '#1d4ed8', '#be123c', '#62748e', '#c5d3e9'),
+  'an-court': pack('an-court', 'sans', false, '#f4f7f2', '#ffffff', '#101d14', '#16a34a', '#f59e0b', '#64756b', '#cbd8ce'),
+  'an-night': pack('an-night', 'sans', true, '#0a1410', '#11221b', '#f0fff6', '#22c55e', '#fbbf24', '#8eb3a1', '#254738'),
+  'an-sky': pack('an-sky', 'sans', false, '#eef8ff', '#ffffff', '#0e2438', '#0284c7', '#ea580c', '#5f778b', '#bfd9ee'),
+  'an-red': pack('an-red', 'sans', true, '#1a0d0d', '#291414', '#fff1f1', '#ef4444', '#fde047', '#c0a0a0', '#57302f'),
 };
 
 type Row = [id: string, name: string, family: LayoutFamily, packId: string, tag: string, blurb: string];
@@ -220,6 +290,46 @@ const ROWS: Row[] = [
   ['signal-tape', 'Signal Tape', 'signal', 'sg-tape', 'Show playlist log', 'A paper tape playlist that leads with on-air status, spins as a numbered log and a request line.'],
   ['signal-night', 'Signal Night', 'signal', 'sg-night', 'Broadcast schedule', 'An indigo broadcast schedule with a slot table, host notes, signal strength and channels.'],
   ['signal-mint', 'Signal Mint', 'signal', 'sg-mint', 'Field notes on air', 'A mint field log that opens with on-air notes, signal strength, transmissions and channels.'],
+  ['arcana', 'Arcana', 'arcana', 'ar-ink', 'Mystic card spread', 'A violet oracle deck that lays identity, work and tools out as a three-card reading with a spread table.'],
+  ['arcana-rose', 'Arcana Rose', 'arcana', 'ar-rose', 'Rose reading', 'A rose-dark oracle that reads past, present and future in separate chapters before the tools and signs.'],
+  ['arcana-bone', 'Arcana Bone', 'arcana', 'ar-bone', 'Bone deck index', 'A warm paper oracle that opens on a card index table, then the reader, symbols and chalices.'],
+  ['arcana-night', 'Arcana Night', 'arcana', 'ar-night', 'Daily draw', 'A teal night oracle built around a draw-of-the-day block, the cards, a correspondence table and talismans.'],
+  ['lab-paper', 'Lab Notes', 'lab', 'lb-paper', 'Paper lab notebook', 'A pale lab notebook with a hypothesis, experiment log table, materials, observations and results.'],
+  ['lab-notes-dark', 'Lab Notes Dark', 'lab', 'lb-dark', 'Night bench report', 'A dark bench report that opens on an abstract, a data table and a numbered trial list before apparatus.'],
+  ['lab-notes-mint', 'Lab Notes Mint', 'lab', 'lb-mint', 'Methods first', 'A mint lab sheet that leads with methods and protocols, then the sample, control and output.'],
+  ['lab-notes-amber', 'Lab Notes Amber', 'lab', 'lb-amber', 'Field research', 'A warm research note that starts with the question, measurements and trial results before conclusions.'],
+  ['recipe-card', 'Recipe Card', 'recipe', 'rc-cream', 'Cream recipe card', 'A cream recipe card with ingredients, prep details, a method table, garnish and serving notes.'],
+  ['recipe-card-night', 'Recipe Card Night', 'recipe', 'rc-night', 'Midnight special', 'A dark recipe card that opens on today\'s special, a recipe table and cooking steps before the pantry.'],
+  ['recipe-card-herb', 'Recipe Card Herb', 'recipe', 'rc-herb', 'Herb kitchen notes', 'A green kitchen card with chef\'s notes, a cook-along table, spice rack and plating notes.'],
+  ['recipe-card-chili', 'Recipe Card Chili', 'recipe', 'rc-chili', 'Menu first', 'A red menu-led recipe card that puts courses first, then the house special, crew and guest book.'],
+  ['dojo', 'Dojo', 'dojo', 'dj-ink', 'The way and kata', 'A paper dojo scroll with the way, a kata table, weapons, belts and tournament records.'],
+  ['dojo-night', 'Dojo Night', 'dojo', 'dj-night', 'Training log', 'A dark training log that opens on practice notes, forms as a list, teachings, scrolls and rank.'],
+  ['dojo-ember', 'Dojo Ember', 'dojo', 'dj-ember', 'Rules and students', 'An ember dojo that starts with dojo rules in a table, then student work, sensei notes and matches.'],
+  ['dojo-jade', 'Dojo Jade', 'dojo', 'dj-jade', 'Morning practice', 'A jade dojo that opens on morning drills, then the path, belt ranks, gear and hall of records.'],
+  ['harbor-log', 'Harbor Log', 'harbor', 'hb-sail', 'Captain\'s log', 'A pale harbor log with a captain\'s note, a cargo manifest table, crew, course and harbor desk.'],
+  ['harbor-log-night', 'Harbor Log Night', 'harbor', 'hb-night', 'Ship\'s papers', 'A night harbor log that starts with ship\'s papers, a route list, watch notes and deck hands.'],
+  ['harbor-log-dusk', 'Harbor Log Dusk', 'harbor', 'hb-dusk', 'Voyage and ports', 'A dusk harbor log with the voyage story, ports of call table, navigation notes and galley.'],
+  ['harbor-log-chart', 'Harbor Log Chart', 'harbor', 'hb-chart', 'Cargo hold', 'A cream chart log that opens on the cargo hold table, map room, tide table and provisions.'],
+  ['exhibit', 'Exhibit', 'exhibit', 'ex-white', 'Curator\'s statement', 'A white gallery handout with a curator\'s statement, room one works table, materials and hours.'],
+  ['exhibit-night', 'Exhibit Night', 'exhibit', 'ex-night', 'Exhibition notes', 'A dark gallery sheet with exhibition notes, placards as a list, room guide and studio.'],
+  ['exhibit-sand', 'Exhibit Sand', 'exhibit', 'ex-sand', 'Wall text', 'A sand gallery sheet that starts with wall text in a table, then gallery works, the artist and mediums.'],
+  ['exhibit-rose', 'Exhibit Rose', 'exhibit', 'ex-rose', 'The collection', 'A rose gallery sheet that opens on the collection table, then the artist, private view and tools.'],
+  ['playbill', 'Playbill', 'playbill', 'pb-cream', 'Classic playbill', 'A cream theatre playbill with a cast note, Act I table, backstage list, performances and box office.'],
+  ['playbill-night', 'Playbill Night', 'playbill', 'pb-night', 'Director\'s note', 'A dark playbill that starts with the director\'s note, scenes as a list, intermission and crew.'],
+  ['playbill-gold', 'Playbill Gold', 'playbill', 'pb-gold', 'The playbill table', 'A gold playbill that opens on a show table, acts, the lead, costumes and box office data.'],
+  ['playbill-rose', 'Playbill Rose', 'playbill', 'pb-rose', 'Tonight\'s programme', 'A rose playbill that starts with tonight\'s programme table, then starring notes, props and encore.'],
+  ['training-log', 'Training Log', 'training', 'tr-chalk', 'Chalk and iron', 'A dark gym log with a warm-up, workout table, equipment, recovery and personal bests.'],
+  ['training-log-lime', 'Training Log Lime', 'training', 'tr-lime', 'Coach notes', 'A lime training log that opens on coach notes, a session list, rest days, kit bag and progress.'],
+  ['training-log-coral', 'Training Log Coral', 'training', 'tr-coral', 'Athlete profile', 'A bright coral training log with an athlete table, weekly split, gym bag and performance data.'],
+  ['training-log-night', 'Training Log Night', 'training', 'tr-night', 'Drills first', 'A night-blue training log that opens on drills, body notes, week plan, supplements and log book.'],
+  ['library-card', 'Library Card', 'library', 'lc-tan', 'Catalogue card', 'A tan library card with a catalogue table, shelves of work, author bio and reading room.'],
+  ['library-card-night', 'Library Card Night', 'library', 'lc-night', 'Reading list', 'A dark library card that opens on an author bio, reading list, bookmarks, reference and check out.'],
+  ['library-card-green', 'Library Card Green', 'library', 'lc-green', 'New arrivals', 'A green library card with new arrivals table, dust jacket story, due dates and front desk.'],
+  ['library-card-blue', 'Library Card Blue', 'library', 'lc-blue', 'The stacks', 'A blue library card that starts with an index table, the stacks, chapters and returns.'],
+  ['matchday', 'Matchday', 'arena', 'an-court', 'Team sheet', 'A green matchday programme with a team sheet, fixture table, kit room, next match and league table.'],
+  ['matchday-night', 'Matchday Night', 'arena', 'an-night', 'Match report', 'A dark match report that opens on the game story, highlights list, half-time notes and squad.'],
+  ['matchday-sky', 'Matchday Sky', 'arena', 'an-sky', 'Scoreboard and playbook', 'A sky-blue matchday sheet with a scoreboard table, playbook, captain notes and boot bag.'],
+  ['matchday-red', 'Matchday Red', 'arena', 'an-red', 'Pre-match lineup', 'A red matchday sheet that starts on the pre-match lineup, coach notes, kick-off, kit and season record.'],
 ];
 
 const familyCounts = new Map<string, number>();

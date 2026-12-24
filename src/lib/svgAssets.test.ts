@@ -31,8 +31,8 @@ describe('theme library', () => {
     ]);
   });
 
-  it('offers at least 60 complete themes with the requested names', () => {
-    expect(THEME_IDS.length).toBeGreaterThanOrEqual(60);
+  it('offers 100 complete themes with the requested names', () => {
+    expect(THEME_IDS.length).toBe(100);
     expect(new Set(THEME_IDS).size).toBe(THEME_IDS.length);
     const names = THEMES.map((theme) => theme.name);
     for (const required of ['Blueprint', 'Pixel Quest', 'Film Noir', 'Solar', 'Neubrutalism']) {
@@ -52,8 +52,8 @@ describe('theme library', () => {
   it('combines multiple layout families with multiple palettes and packs', () => {
     const families = new Set(SYSTEM_THEMES.map((spec) => spec.family));
     const packs = new Set(SYSTEM_THEMES.map((spec) => spec.pack.id));
-    expect(families.size).toBeGreaterThanOrEqual(17);
-    expect(packs.size).toBeGreaterThanOrEqual(50);
+    expect(families.size).toBeGreaterThanOrEqual(27);
+    expect(packs.size).toBeGreaterThanOrEqual(90);
     expect(SYSTEM_BY_ID.neubrutalism.family).toBe('neubrutal');
     expect(SYSTEM_BY_ID.blueprint.family).toBe('blueprint');
   });

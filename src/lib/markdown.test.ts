@@ -139,7 +139,7 @@ describe('Fahad example across every theme', () => {
   it('makes every theme a genuinely different document', () => {
     const unique = new Set(Object.values(outputs));
     expect(unique.size).toBe(THEME_IDS.length);
-    expect(THEME_IDS.length).toBeGreaterThanOrEqual(60);
+    expect(THEME_IDS.length).toBe(100);
     expect(outputs.cosmic.length).toBeGreaterThan(3000);
     for (const theme of THEME_IDS) {
       expect(outputs[theme].length, `${theme}: output size`).toBeGreaterThan(1200);
@@ -156,7 +156,7 @@ describe('family variants', () => {
       family.push(spec.id);
       groups.set(spec.family, family);
     }
-    expect(groups.size).toBeGreaterThanOrEqual(17);
+    expect(groups.size).toBeGreaterThanOrEqual(27);
     for (const [family, ids] of groups) {
       const headingShapes = ids.map((id) =>
         outputs[id]

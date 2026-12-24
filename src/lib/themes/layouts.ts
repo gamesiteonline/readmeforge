@@ -1283,6 +1283,966 @@ export function generateSystemTheme(view: ProfileView, spec: SystemThemeSpec): s
       if (view.closing) blocks.push(`> ${mdInline(view.closing)}`);
       break;
     }
+
+    case 'arcana': {
+      blocks.push(banner(view, spec));
+      blocks.push(`# ${mdInline(view.heroTitle)}`);
+      blocks.push(identityLine(view));
+      switch (spec.variant) {
+        case 0:
+          blocks.push('## THE SPREAD');
+          blocks.push(card(view, spec, 'about', 'the spread'));
+          blocks.push(keyValueTable(['CARD', 'MEANING'], [
+            ['SELF', `**${mdInline(view.name || view.displayName)}**${view.role ? ` — ${mdInline(view.role)}` : ''}`],
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## THE QUESTS');
+          blocks.push(card(view, spec, 'projects', 'quests'));
+          blocks.push(view.projects.length ? projectsTable(view, ['CARD', 'READING', 'PROGRESS']) : '- No cards yet.');
+          blocks.push('## THE TOOLS');
+          blocks.push(card(view, spec, 'stack', 'tools'));
+          blocks.push(skills || 'No tools listed.');
+          blocks.push('## THE SIGNS');
+          blocks.push(statusTable(view, ['PLANET', 'SIGN']));
+          blocks.push('## THE ORACLE');
+          blocks.push(stats || 'Add a GitHub username to read the oracle.');
+          blocks.push('## THE READER');
+          blocks.push(card(view, spec, 'connect', 'reader'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 1:
+          blocks.push('## PAST');
+          blocks.push(card(view, spec, 'about', 'past'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## PRESENT');
+          blocks.push(card(view, spec, 'projects', 'present'));
+          blocks.push(projectList(view));
+          blocks.push('## THE DECK');
+          blocks.push(keyValueTable(['CARD', 'NOTE'], [
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## SIGILS');
+          blocks.push(card(view, spec, 'stack', 'sigils'));
+          blocks.push(skills || 'No tools listed.');
+          blocks.push('## THE SPREAD');
+          blocks.push(stats || 'Add a GitHub username to read the spread.');
+          blocks.push('## SEEK THE READER');
+          blocks.push(card(view, spec, 'connect', 'seeker'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 2:
+          blocks.push('## CARD INDEX');
+          blocks.push(card(view, spec, 'projects', 'card index'));
+          blocks.push(view.projects.length ? projectsTable(view, ['NO.', 'CARD', 'PROGRESS']) : '- No cards yet.');
+          blocks.push('## THE ORACLE');
+          blocks.push(card(view, spec, 'about', 'oracle'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## SYMBOLS');
+          blocks.push(statusTable(view, ['SYMBOL', 'MEANING']));
+          blocks.push('## CHALICES');
+          blocks.push(card(view, spec, 'stack', 'chalices'));
+          blocks.push(skills || 'No tools listed.');
+          blocks.push('## THE TABLE');
+          blocks.push(stats || 'Add a GitHub username to read the table.');
+          blocks.push('## DRAW A CARD');
+          blocks.push(card(view, spec, 'connect', 'draw'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        default:
+          blocks.push('## DRAW OF THE DAY');
+          blocks.push(card(view, spec, 'about', 'daily draw'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## THE CARDS');
+          blocks.push(card(view, spec, 'projects', 'cards'));
+          blocks.push(projectList(view));
+          blocks.push('## CORRESPONDENCE');
+          blocks.push(keyValueTable(['PLANET', 'SIGN'], [
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## TALISMANS');
+          blocks.push(card(view, spec, 'stack', 'talismans'));
+          blocks.push(skills || 'No tools listed.');
+          blocks.push('## THE READING');
+          blocks.push(stats || 'Add a GitHub username to read the signs.');
+          blocks.push('## ASK THE CARDS');
+          blocks.push(card(view, spec, 'connect', 'ask'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+      }
+      if (game) blocks.push(game);
+      if (view.closing) blocks.push(`> ${mdInline(view.closing)}`);
+      break;
+    }
+
+    case 'lab': {
+      blocks.push(banner(view, spec));
+      blocks.push(`# ${mdInline(view.heroTitle)}`);
+      blocks.push(identityLine(view));
+      switch (spec.variant) {
+        case 0:
+          blocks.push('## HYPOTHESIS');
+          blocks.push(card(view, spec, 'about', 'hypothesis'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## EXPERIMENT LOG');
+          blocks.push(card(view, spec, 'projects', 'experiment log'));
+          blocks.push(view.projects.length ? projectsTable(view, ['EXP', 'METHOD', 'PROGRESS']) : '- No experiments yet.');
+          blocks.push('## MATERIALS');
+          blocks.push(card(view, spec, 'stack', 'materials'));
+          blocks.push(skills || 'No materials listed.');
+          blocks.push('## OBSERVATIONS');
+          blocks.push(statusTable(view, ['STAGE', 'OBSERVATION']));
+          blocks.push('## RESULTS');
+          blocks.push(stats || 'Add a GitHub username to show results.');
+          blocks.push('## LAB DESK');
+          blocks.push(card(view, spec, 'connect', 'lab desk'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 1:
+          blocks.push('## ABSTRACT');
+          blocks.push(card(view, spec, 'about', 'abstract'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## DATA TABLE');
+          blocks.push(keyValueTable(['FIELD', 'READING'], [
+            ['NAME', `**${mdInline(view.name || view.displayName)}**`],
+            ['ROLE', view.role ? mdInline(view.role) : ''],
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## TRIALS');
+          blocks.push(card(view, spec, 'projects', 'trials'));
+          blocks.push(projectList(view));
+          blocks.push('## APPARATUS');
+          blocks.push(card(view, spec, 'stack', 'apparatus'));
+          blocks.push(skills || 'No apparatus listed.');
+          blocks.push('## PEER REVIEW');
+          blocks.push(stats || 'Add a GitHub username to show peer review.');
+          blocks.push('## CORRESPONDENCE');
+          blocks.push(card(view, spec, 'connect', 'correspondence'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 2:
+          blocks.push('## METHODS');
+          blocks.push(card(view, spec, 'projects', 'methods'));
+          blocks.push(view.projects.length ? projectsTable(view, ['PROTOCOL', 'NOTES', 'PROGRESS']) : '- No protocols yet.');
+          blocks.push('## SAMPLE');
+          blocks.push(card(view, spec, 'about', 'sample'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## CONTROL');
+          blocks.push(statusList(view));
+          blocks.push('## REAGENTS');
+          blocks.push(card(view, spec, 'stack', 'reagents'));
+          blocks.push(skills || 'No reagents listed.');
+          blocks.push('## OUTPUT');
+          blocks.push(stats || 'Add a GitHub username to show output.');
+          blocks.push('## SIGN-OFF');
+          blocks.push(card(view, spec, 'connect', 'sign off'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        default:
+          blocks.push('## QUESTION');
+          blocks.push(card(view, spec, 'about', 'question'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## MEASUREMENTS');
+          blocks.push(keyValueTable(['MEASURE', 'VALUE'], [
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## TRIAL RESULTS');
+          blocks.push(card(view, spec, 'projects', 'trial results'));
+          blocks.push(view.projects.length ? projectsTable(view, ['TRIAL', 'FINDING', 'PROGRESS']) : '- No trials yet.');
+          blocks.push('## CONCLUSIONS');
+          blocks.push(statusList(view));
+          blocks.push('## EQUIPMENT');
+          blocks.push(card(view, spec, 'stack', 'equipment'));
+          blocks.push(skills || 'No equipment listed.');
+          blocks.push('## READOUT');
+          blocks.push(stats || 'Add a GitHub username to show the readout.');
+          blocks.push('## CONTACT LAB');
+          blocks.push(card(view, spec, 'connect', 'contact lab'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+      }
+      if (game) blocks.push(game);
+      if (view.closing) blocks.push(`> ${mdInline(view.closing)}`);
+      break;
+    }
+
+    case 'recipe': {
+      blocks.push(banner(view, spec));
+      blocks.push(`# ${mdInline(view.heroTitle)}`);
+      blocks.push(identityLine(view));
+      switch (spec.variant) {
+        case 0:
+          blocks.push('## INGREDIENTS');
+          blocks.push(card(view, spec, 'about', 'ingredients'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## PREP');
+          blocks.push(keyValueTable(['ITEM', 'DETAIL'], [
+            ['CHEF', `**${mdInline(view.name || view.displayName)}**`],
+            ['ROLE', view.role ? mdInline(view.role) : ''],
+            ['HANDLE', `@${mdInline(handle(view))}`],
+          ]));
+          blocks.push('## METHOD');
+          blocks.push(card(view, spec, 'projects', 'method'));
+          blocks.push(view.projects.length ? projectsTable(view, ['STEP', 'ACTION', 'PROGRESS']) : '- No steps yet.');
+          blocks.push('## GARNISH');
+          blocks.push(card(view, spec, 'stack', 'garnish'));
+          blocks.push(skills || 'No garnish listed.');
+          blocks.push('## SERVING');
+          blocks.push(statusTable(view, ['COURSE', 'NOTE']));
+          blocks.push('## NUTRITION');
+          blocks.push(stats || 'Add a GitHub username to show nutrition.');
+          blocks.push('## SAY CHEERS');
+          blocks.push(card(view, spec, 'connect', 'cheers'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 1:
+          blocks.push("## TODAY'S SPECIAL");
+          blocks.push(card(view, spec, 'about', 'special'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## RECIPE CARD');
+          blocks.push(keyValueTable(['FIELD', 'VALUE'], [
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## COOKING STEPS');
+          blocks.push(card(view, spec, 'projects', 'steps'));
+          blocks.push(projectList(view));
+          blocks.push('## PANTRY');
+          blocks.push(card(view, spec, 'stack', 'pantry'));
+          blocks.push(skills || 'No pantry listed.');
+          blocks.push('## TASTE TEST');
+          blocks.push(stats || 'Add a GitHub username to show the taste test.');
+          blocks.push('## TABLE BOOKING');
+          blocks.push(card(view, spec, 'connect', 'booking'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 2:
+          blocks.push("## CHEF'S NOTES");
+          blocks.push(card(view, spec, 'about', 'chef notes'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## COOK ALONG');
+          blocks.push(card(view, spec, 'projects', 'cook along'));
+          blocks.push(view.projects.length ? projectsTable(view, ['DISH', 'FLAVOUR', 'PROGRESS']) : '- No dishes yet.');
+          blocks.push('## SPICE RACK');
+          blocks.push(card(view, spec, 'stack', 'spice rack'));
+          blocks.push(skills || 'No spices listed.');
+          blocks.push('## PLATING');
+          blocks.push(statusList(view));
+          blocks.push('## REVIEWS');
+          blocks.push(stats || 'Add a GitHub username to show reviews.');
+          blocks.push('## SERVICE');
+          blocks.push(card(view, spec, 'connect', 'service'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        default:
+          blocks.push('## THE MENU');
+          blocks.push(card(view, spec, 'projects', 'menu'));
+          blocks.push(view.projects.length ? projectsTable(view, ['COURSE', 'DESCRIPTION', 'PROGRESS']) : '- No courses yet.');
+          blocks.push('## HOUSE SPECIAL');
+          blocks.push(card(view, spec, 'about', 'house special'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## KITCHEN CREW');
+          blocks.push(card(view, spec, 'stack', 'kitchen crew'));
+          blocks.push(skills || 'No crew listed.');
+          blocks.push('## SERVICE NOTES');
+          blocks.push(statusTable(view, ['SERVICE', 'NOTE']));
+          blocks.push('## GUEST BOOK');
+          blocks.push(stats || 'Add a GitHub username to show the guest book.');
+          blocks.push('## RESERVATIONS');
+          blocks.push(card(view, spec, 'connect', 'reservations'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+      }
+      if (game) blocks.push(game);
+      if (view.closing) blocks.push(`> ${mdInline(view.closing)}`);
+      break;
+    }
+
+    case 'dojo': {
+      blocks.push(banner(view, spec));
+      blocks.push(`# ${mdInline(view.heroTitle)}`);
+      blocks.push(identityLine(view));
+      switch (spec.variant) {
+        case 0:
+          blocks.push('## THE WAY');
+          blocks.push(card(view, spec, 'about', 'the way'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## KATA');
+          blocks.push(card(view, spec, 'projects', 'kata'));
+          blocks.push(view.projects.length ? projectsTable(view, ['KATA', 'LESSON', 'PROGRESS']) : '- No kata yet.');
+          blocks.push('## WEAPONS');
+          blocks.push(card(view, spec, 'stack', 'weapons'));
+          blocks.push(skills || 'No weapons listed.');
+          blocks.push('## BELTS');
+          blocks.push(statusTable(view, ['BELT', 'SIGN']));
+          blocks.push('## TOURNAMENT RECORD');
+          blocks.push(stats || 'Add a GitHub username to show the record.');
+          blocks.push('## THE GATE');
+          blocks.push(card(view, spec, 'connect', 'gate'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 1:
+          blocks.push('## TRAINING LOG');
+          blocks.push(card(view, spec, 'about', 'training log'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## FORMS');
+          blocks.push(card(view, spec, 'projects', 'forms'));
+          blocks.push(projectList(view));
+          blocks.push('## DOJO ROLL');
+          blocks.push(keyValueTable(['FIELD', 'NOTE'], [
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## SCROLLS');
+          blocks.push(card(view, spec, 'stack', 'scrolls'));
+          blocks.push(skills || 'No scrolls listed.');
+          blocks.push('## RANK');
+          blocks.push(stats || 'Add a GitHub username to show rank.');
+          blocks.push('## SENSEI');
+          blocks.push(card(view, spec, 'connect', 'sensei'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 2:
+          blocks.push('## DOJO RULES');
+          blocks.push(keyValueTable(['RULE', 'DETAIL'], [
+            ['NAME', `**${mdInline(view.name || view.displayName)}**`],
+            ['ROLE', view.role ? mdInline(view.role) : ''],
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## STUDENT WORK');
+          blocks.push(card(view, spec, 'projects', 'student work'));
+          blocks.push(view.projects.length ? projectsTable(view, ['FORM', 'PRACTICE', 'PROGRESS']) : '- No forms yet.');
+          blocks.push('## THE SENSEI');
+          blocks.push(card(view, spec, 'about', 'sensei'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## TOOLS OF THE TRADE');
+          blocks.push(card(view, spec, 'stack', 'tools'));
+          blocks.push(skills || 'No tools listed.');
+          blocks.push('## MATCHES');
+          blocks.push(stats || 'Add a GitHub username to show matches.');
+          blocks.push('## BOW IN');
+          blocks.push(card(view, spec, 'connect', 'bow in'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        default:
+          blocks.push('## MORNING PRACTICE');
+          blocks.push(card(view, spec, 'projects', 'morning practice'));
+          blocks.push(view.projects.length ? projectsTable(view, ['DRILL', 'FOCUS', 'PROGRESS']) : '- No drills yet.');
+          blocks.push('## THE PATH');
+          blocks.push(card(view, spec, 'about', 'the path'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## BELT RANK');
+          blocks.push(statusTable(view, ['RANK', 'NOTE']));
+          blocks.push('## TRAINING GEAR');
+          blocks.push(card(view, spec, 'stack', 'training gear'));
+          blocks.push(skills || 'No gear listed.');
+          blocks.push('## HALL OF RECORDS');
+          blocks.push(stats || 'Add a GitHub username to show the records.');
+          blocks.push('## JOIN THE DOJO');
+          blocks.push(card(view, spec, 'connect', 'join'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+      }
+      if (game) blocks.push(game);
+      if (view.closing) blocks.push(`> ${mdInline(view.closing)}`);
+      break;
+    }
+
+    case 'harbor': {
+      blocks.push(banner(view, spec));
+      blocks.push(`# ${mdInline(view.heroTitle)}`);
+      blocks.push(identityLine(view));
+      switch (spec.variant) {
+        case 0:
+          blocks.push("## CAPTAIN'S LOG");
+          blocks.push(card(view, spec, 'about', 'captain log'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## MANIFEST');
+          blocks.push(card(view, spec, 'projects', 'manifest'));
+          blocks.push(view.projects.length ? projectsTable(view, ['CARGO', 'DESTINATION', 'PROGRESS']) : '- No cargo yet.');
+          blocks.push('## SHIP & CREW');
+          blocks.push(card(view, spec, 'stack', 'ship and crew'));
+          blocks.push(skills || 'No crew listed.');
+          blocks.push('## COURSE');
+          blocks.push(statusTable(view, ['LEG', 'COURSE']));
+          blocks.push('## CARGO VALUE');
+          blocks.push(stats || 'Add a GitHub username to show cargo value.');
+          blocks.push('## HARBOR DESK');
+          blocks.push(card(view, spec, 'connect', 'harbor desk'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 1:
+          blocks.push("## SHIP'S PAPERS");
+          blocks.push(keyValueTable(['PAPER', 'DETAIL'], [
+            ['NAME', `**${mdInline(view.name || view.displayName)}**`],
+            ['ROLE', view.role ? mdInline(view.role) : ''],
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## ROUTE');
+          blocks.push(card(view, spec, 'projects', 'route'));
+          blocks.push(projectList(view));
+          blocks.push('## DECK HANDS');
+          blocks.push(card(view, spec, 'about', 'deck hands'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## BEACON');
+          blocks.push(card(view, spec, 'stack', 'beacon'));
+          blocks.push(skills || 'No hands listed.');
+          blocks.push('## PORT AUTHORITY');
+          blocks.push(stats || 'Add a GitHub username to show the beacon.');
+          blocks.push('## SIGNAL FLAGS');
+          blocks.push(card(view, spec, 'connect', 'signal flags'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 2:
+          blocks.push('## THE VOYAGE');
+          blocks.push(card(view, spec, 'about', 'voyage'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## PORTS OF CALL');
+          blocks.push(card(view, spec, 'projects', 'ports of call'));
+          blocks.push(view.projects.length ? projectsTable(view, ['PORT', 'NOTE', 'PROGRESS']) : '- No ports yet.');
+          blocks.push('## NAVIGATION');
+          blocks.push(statusTable(view, ['MARK', 'BEARING']));
+          blocks.push('## GALLEY');
+          blocks.push(card(view, spec, 'stack', 'galley'));
+          blocks.push(skills || 'No galley listed.');
+          blocks.push('## LOG BOOK');
+          blocks.push(stats || 'Add a GitHub username to show the log book.');
+          blocks.push('## HARBOR MASTER');
+          blocks.push(card(view, spec, 'connect', 'harbor master'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        default:
+          blocks.push('## CARGO HOLD');
+          blocks.push(card(view, spec, 'projects', 'cargo hold'));
+          blocks.push(view.projects.length ? projectsTable(view, ['ITEM', 'ORIGIN', 'PROGRESS']) : '- No cargo yet.');
+          blocks.push('## MAP ROOM');
+          blocks.push(card(view, spec, 'about', 'map room'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## TIDE TABLE');
+          blocks.push(statusTable(view, ['TIDE', 'TIME']));
+          blocks.push('## PROVISIONS');
+          blocks.push(card(view, spec, 'stack', 'provisions'));
+          blocks.push(skills || 'No provisions listed.');
+          blocks.push('## CHART READOUT');
+          blocks.push(stats || 'Add a GitHub username to show the readout.');
+          blocks.push('## HARBOR DESK');
+          blocks.push(card(view, spec, 'connect', 'harbor desk'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+      }
+      if (game) blocks.push(game);
+      if (view.closing) blocks.push(`> ${mdInline(view.closing)}`);
+      break;
+    }
+
+    case 'exhibit': {
+      blocks.push(banner(view, spec));
+      blocks.push(`# ${mdInline(view.heroTitle)}`);
+      blocks.push(identityLine(view));
+      switch (spec.variant) {
+        case 0:
+          blocks.push("## CURATOR'S STATEMENT");
+          blocks.push(card(view, spec, 'about', 'statement'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## ROOM I — WORKS');
+          blocks.push(card(view, spec, 'projects', 'room one'));
+          blocks.push(view.projects.length ? projectsTable(view, ['WORK', 'MEDIUM', 'PROGRESS']) : '- No works yet.');
+          blocks.push('## ROOM II — MATERIALS');
+          blocks.push(card(view, spec, 'stack', 'materials'));
+          blocks.push(skills || 'No materials listed.');
+          blocks.push('## OPENING HOURS');
+          blocks.push(statusTable(view, ['DAY', 'HOURS']));
+          blocks.push('## VISITOR NUMBERS');
+          blocks.push(stats || 'Add a GitHub username to show visitor numbers.');
+          blocks.push('## VISITOR DESK');
+          blocks.push(card(view, spec, 'connect', 'visitor desk'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 1:
+          blocks.push('## EXHIBITION NOTES');
+          blocks.push(card(view, spec, 'about', 'notes'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## PLACARDS');
+          blocks.push(card(view, spec, 'projects', 'placards'));
+          blocks.push(projectList(view));
+          blocks.push('## WALL LABEL');
+          blocks.push(keyValueTable(['LABEL', 'TEXT'], [
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## STUDIO');
+          blocks.push(card(view, spec, 'stack', 'studio'));
+          blocks.push(skills || 'No tools listed.');
+          blocks.push('## CATALOGUE');
+          blocks.push(stats || 'Add a GitHub username to show the catalogue.');
+          blocks.push('## VERNISSAGE');
+          blocks.push(card(view, spec, 'connect', 'vernissage'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 2:
+          blocks.push('## WALL TEXT');
+          blocks.push(keyValueTable(['WALL', 'TEXT'], [
+            ['NAME', `**${mdInline(view.name || view.displayName)}**`],
+            ['ROLE', view.role ? mdInline(view.role) : ''],
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## GALLERY');
+          blocks.push(card(view, spec, 'projects', 'gallery'));
+          blocks.push(view.projects.length ? projectsTable(view, ['PIECE', 'YEAR', 'PROGRESS']) : '- No pieces yet.');
+          blocks.push('## THE ARTIST');
+          blocks.push(card(view, spec, 'about', 'artist'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## MEDIUMS');
+          blocks.push(card(view, spec, 'stack', 'mediums'));
+          blocks.push(skills || 'No mediums listed.');
+          blocks.push('## FLOOR TALK');
+          blocks.push(stats || 'Add a GitHub username to show the floor talk.');
+          blocks.push('## EXIT THROUGH SHOP');
+          blocks.push(card(view, spec, 'connect', 'exit'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        default:
+          blocks.push('## THE COLLECTION');
+          blocks.push(card(view, spec, 'projects', 'collection'));
+          blocks.push(view.projects.length ? projectsTable(view, ['ROOM', 'TITLE', 'PROGRESS']) : '- No works yet.');
+          blocks.push('## MEET THE ARTIST');
+          blocks.push(card(view, spec, 'about', 'artist'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## PRIVATE VIEW');
+          blocks.push(statusTable(view, ['VIEW', 'NOTE']));
+          blocks.push('## CURATOR TOOLS');
+          blocks.push(card(view, spec, 'stack', 'curator tools'));
+          blocks.push(skills || 'No tools listed.');
+          blocks.push('## ACQUISITIONS');
+          blocks.push(stats || 'Add a GitHub username to show acquisitions.');
+          blocks.push('## STUDIO DOOR');
+          blocks.push(card(view, spec, 'connect', 'studio door'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+      }
+      if (game) blocks.push(game);
+      if (view.closing) blocks.push(`> ${mdInline(view.closing)}`);
+      break;
+    }
+
+    case 'playbill': {
+      blocks.push(banner(view, spec));
+      blocks.push(`# ${mdInline(view.heroTitle)}`);
+      blocks.push(identityLine(view));
+      switch (spec.variant) {
+        case 0:
+          blocks.push('## CAST');
+          blocks.push(card(view, spec, 'about', 'cast'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## ACT I — THE WORK');
+          blocks.push(card(view, spec, 'projects', 'act one'));
+          blocks.push(view.projects.length ? projectsTable(view, ['SCENE', 'SYNOPSIS', 'PROGRESS']) : '- No scenes yet.');
+          blocks.push('## BACKSTAGE');
+          blocks.push(card(view, spec, 'stack', 'backstage'));
+          blocks.push(skills || 'No crew listed.');
+          blocks.push('## PERFORMANCES');
+          blocks.push(statusTable(view, ['SHOW', 'TIME']));
+          blocks.push('## BOX OFFICE');
+          blocks.push(stats || 'Add a GitHub username to show the box office.');
+          blocks.push('## WILL CALL');
+          blocks.push(card(view, spec, 'connect', 'will call'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 1:
+          blocks.push("## DIRECTOR'S NOTE");
+          blocks.push(card(view, spec, 'about', 'director note'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## SCENES');
+          blocks.push(card(view, spec, 'projects', 'scenes'));
+          blocks.push(projectList(view));
+          blocks.push('## CURTAIN TABLE');
+          blocks.push(keyValueTable(['CUE', 'NOTE'], [
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## STAGE CREW');
+          blocks.push(card(view, spec, 'stack', 'stage crew'));
+          blocks.push(skills || 'No crew listed.');
+          blocks.push('## REVIEWS');
+          blocks.push(stats || 'Add a GitHub username to show reviews.');
+          blocks.push('## STAGE DOOR');
+          blocks.push(card(view, spec, 'connect', 'stage door'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 2:
+          blocks.push('## THE PLAYBILL');
+          blocks.push(keyValueTable(['CREDIT', 'NAME'], [
+            ['STARRING', `**${mdInline(view.name || view.displayName)}**`],
+            ['ROLE', view.role ? mdInline(view.role) : ''],
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## ACTS');
+          blocks.push(card(view, spec, 'projects', 'acts'));
+          blocks.push(view.projects.length ? projectsTable(view, ['ACT', 'TITLE', 'PROGRESS']) : '- No acts yet.');
+          blocks.push('## THE LEAD');
+          blocks.push(card(view, spec, 'about', 'lead'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## COSTUMES');
+          blocks.push(card(view, spec, 'stack', 'costumes'));
+          blocks.push(skills || 'No costumes listed.');
+          blocks.push('## TICKET SALES');
+          blocks.push(stats || 'Add a GitHub username to show ticket sales.');
+          blocks.push('## RESERVATIONS');
+          blocks.push(card(view, spec, 'connect', 'reservations'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        default:
+          blocks.push("## TONIGHT'S PROGRAMME");
+          blocks.push(card(view, spec, 'projects', 'programme'));
+          blocks.push(view.projects.length ? projectsTable(view, ['CURTAIN', 'PIECE', 'PROGRESS']) : '- No pieces yet.');
+          blocks.push('## STARRING');
+          blocks.push(card(view, spec, 'about', 'starring'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## CURTAIN CALL');
+          blocks.push(statusTable(view, ['CALL', 'TIME']));
+          blocks.push('## PROPS');
+          blocks.push(card(view, spec, 'stack', 'props'));
+          blocks.push(skills || 'No props listed.');
+          blocks.push('## HOUSE COUNT');
+          blocks.push(stats || 'Add a GitHub username to show the house count.');
+          blocks.push('## ENCORE');
+          blocks.push(card(view, spec, 'connect', 'encore'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+      }
+      if (game) blocks.push(game);
+      if (view.closing) blocks.push(`> ${mdInline(view.closing)}`);
+      break;
+    }
+
+    case 'training': {
+      blocks.push(banner(view, spec));
+      blocks.push(`# ${mdInline(view.heroTitle)}`);
+      blocks.push(identityLine(view));
+      switch (spec.variant) {
+        case 0:
+          blocks.push('## WARM-UP');
+          blocks.push(card(view, spec, 'about', 'warm up'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## WORKOUT');
+          blocks.push(card(view, spec, 'projects', 'workout'));
+          blocks.push(view.projects.length ? projectsTable(view, ['LIFT', 'FOCUS', 'PROGRESS']) : '- No lifts yet.');
+          blocks.push('## EQUIPMENT');
+          blocks.push(card(view, spec, 'stack', 'equipment'));
+          blocks.push(skills || 'No equipment listed.');
+          blocks.push('## RECOVERY');
+          blocks.push(statusTable(view, ['DAY', 'RECOVERY']));
+          blocks.push('## PERSONAL BESTS');
+          blocks.push(stats || 'Add a GitHub username to show personal bests.');
+          blocks.push('## SPOTTER');
+          blocks.push(card(view, spec, 'connect', 'spotter'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 1:
+          blocks.push('## COACH NOTES');
+          blocks.push(card(view, spec, 'about', 'coach notes'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## SESSION LOG');
+          blocks.push(card(view, spec, 'projects', 'session log'));
+          blocks.push(projectList(view));
+          blocks.push('## CHECK-IN');
+          blocks.push(keyValueTable(['METRIC', 'VALUE'], [
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## KIT BAG');
+          blocks.push(card(view, spec, 'stack', 'kit bag'));
+          blocks.push(skills || 'No kit listed.');
+          blocks.push('## PROGRESS BOARD');
+          blocks.push(stats || 'Add a GitHub username to show progress.');
+          blocks.push('## TRAINING PARTNER');
+          blocks.push(card(view, spec, 'connect', 'partner'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 2:
+          blocks.push('## ATHLETE PROFILE');
+          blocks.push(keyValueTable(['FIELD', 'VALUE'], [
+            ['NAME', `**${mdInline(view.name || view.displayName)}**`],
+            ['ROLE', view.role ? mdInline(view.role) : ''],
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## TRAINING SPLIT');
+          blocks.push(card(view, spec, 'projects', 'training split'));
+          blocks.push(view.projects.length ? projectsTable(view, ['DAY', 'FOCUS', 'PROGRESS']) : '- No sessions yet.');
+          blocks.push('## THE ATHLETE');
+          blocks.push(card(view, spec, 'about', 'athlete'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## GYM BAG');
+          blocks.push(card(view, spec, 'stack', 'gym bag'));
+          blocks.push(skills || 'No kit listed.');
+          blocks.push('## PERFORMANCE');
+          blocks.push(stats || 'Add a GitHub username to show performance.');
+          blocks.push('## CHECK IN');
+          blocks.push(card(view, spec, 'connect', 'check in'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        default:
+          blocks.push('## DRILLS');
+          blocks.push(card(view, spec, 'projects', 'drills'));
+          blocks.push(view.projects.length ? projectsTable(view, ['DRILL', 'SETS', 'PROGRESS']) : '- No drills yet.');
+          blocks.push('## BODY IN MOTION');
+          blocks.push(card(view, spec, 'about', 'body'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## WEEK PLAN');
+          blocks.push(statusTable(view, ['DAY', 'PLAN']));
+          blocks.push('## SUPPLEMENTS');
+          blocks.push(card(view, spec, 'stack', 'supplements'));
+          blocks.push(skills || 'No supplements listed.');
+          blocks.push('## LOGBOOK');
+          blocks.push(stats || 'Add a GitHub username to show the log.');
+          blocks.push('## CLUB DESK');
+          blocks.push(card(view, spec, 'connect', 'club desk'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+      }
+      if (game) blocks.push(game);
+      if (view.closing) blocks.push(`> ${mdInline(view.closing)}`);
+      break;
+    }
+
+    case 'library': {
+      blocks.push(banner(view, spec));
+      blocks.push(`# ${mdInline(view.heroTitle)}`);
+      blocks.push(identityLine(view));
+      switch (spec.variant) {
+        case 0:
+          blocks.push('## CATALOGUE CARD');
+          blocks.push(keyValueTable(['FIELD', 'ENTRY'], [
+            ['AUTHOR', `**${mdInline(view.name || view.displayName)}**`],
+            ['ROLE', view.role ? mdInline(view.role) : ''],
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## SHELVES');
+          blocks.push(card(view, spec, 'projects', 'shelves'));
+          blocks.push(view.projects.length ? projectsTable(view, ['CALL NO.', 'TITLE', 'PROGRESS']) : '- No books yet.');
+          blocks.push('## ABOUT THE AUTHOR');
+          blocks.push(card(view, spec, 'about', 'author'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## READING ROOM');
+          blocks.push(card(view, spec, 'stack', 'reading room'));
+          blocks.push(skills || 'No references listed.');
+          blocks.push('## BORROWER STATS');
+          blocks.push(stats || 'Add a GitHub username to show borrower stats.');
+          blocks.push('## THE LIBRARIAN');
+          blocks.push(card(view, spec, 'connect', 'librarian'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 1:
+          blocks.push('## AUTHOR BIO');
+          blocks.push(card(view, spec, 'about', 'author bio'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## READING LIST');
+          blocks.push(card(view, spec, 'projects', 'reading list'));
+          blocks.push(projectList(view));
+          blocks.push('## BOOKMARKS');
+          blocks.push(keyValueTable(['BOOKMARK', 'NOTE'], [
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## REFERENCE');
+          blocks.push(card(view, spec, 'stack', 'reference'));
+          blocks.push(skills || 'No references listed.');
+          blocks.push('## ISSUE COUNTS');
+          blocks.push(stats || 'Add a GitHub username to show issue counts.');
+          blocks.push('## CHECK OUT');
+          blocks.push(card(view, spec, 'connect', 'check out'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 2:
+          blocks.push('## NEW ARRIVALS');
+          blocks.push(card(view, spec, 'projects', 'new arrivals'));
+          blocks.push(view.projects.length ? projectsTable(view, ['TITLE', 'GENRE', 'PROGRESS']) : '- No arrivals yet.');
+          blocks.push('## DUST JACKET');
+          blocks.push(card(view, spec, 'about', 'dust jacket'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## DUE DATES');
+          blocks.push(statusTable(view, ['ITEM', 'DUE']));
+          blocks.push('## TRANSLATIONS');
+          blocks.push(card(view, spec, 'stack', 'translations'));
+          blocks.push(skills || 'No references listed.');
+          blocks.push('## LIBRARY CARDS');
+          blocks.push(stats || 'Add a GitHub username to show library cards.');
+          blocks.push('## FRONT DESK');
+          blocks.push(card(view, spec, 'connect', 'front desk'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        default:
+          blocks.push('## INDEX');
+          blocks.push(keyValueTable(['HEADING', 'ENTRY'], [
+            ['AUTHOR', `**${mdInline(view.name || view.displayName)}**`],
+            ['ROLE', view.role ? mdInline(view.role) : ''],
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## THE STACKS');
+          blocks.push(card(view, spec, 'about', 'the stacks'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## CHAPTERS');
+          blocks.push(card(view, spec, 'projects', 'chapters'));
+          blocks.push(view.projects.length ? projectsTable(view, ['CHAPTER', 'SUBJECT', 'PROGRESS']) : '- No chapters yet.');
+          blocks.push('## GLOSSARY');
+          blocks.push(statusList(view));
+          blocks.push('## CIRCULATION');
+          blocks.push(card(view, spec, 'stack', 'circulation'));
+          blocks.push(skills || 'No references listed.');
+          blocks.push('## RETURNS');
+          blocks.push(stats || 'Add a GitHub username to show returns.');
+          blocks.push('## LIBRARY DESK');
+          blocks.push(card(view, spec, 'connect', 'library desk'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+      }
+      if (game) blocks.push(game);
+      if (view.closing) blocks.push(`> ${mdInline(view.closing)}`);
+      break;
+    }
+
+    case 'arena': {
+      blocks.push(banner(view, spec));
+      blocks.push(`# ${mdInline(view.heroTitle)}`);
+      blocks.push(identityLine(view));
+      switch (spec.variant) {
+        case 0:
+          blocks.push('## TEAM SHEET');
+          blocks.push(card(view, spec, 'about', 'team sheet'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## FIXTURES');
+          blocks.push(card(view, spec, 'projects', 'fixtures'));
+          blocks.push(view.projects.length ? projectsTable(view, ['MATCH', 'SCOUTING', 'PROGRESS']) : '- No fixtures yet.');
+          blocks.push('## KIT ROOM');
+          blocks.push(card(view, spec, 'stack', 'kit room'));
+          blocks.push(skills || 'No kit listed.');
+          blocks.push('## NEXT MATCH');
+          blocks.push(statusTable(view, ['MATCH', 'DETAIL']));
+          blocks.push('## LEAGUE TABLE');
+          blocks.push(stats || 'Add a GitHub username to show league stats.');
+          blocks.push('## TICKET OFFICE');
+          blocks.push(card(view, spec, 'connect', 'ticket office'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 1:
+          blocks.push('## MATCH REPORT');
+          blocks.push(card(view, spec, 'about', 'match report'));
+          if (view.bio) blocks.push(`> ${mdInline(view.bio)}`);
+          blocks.push('## HIGHLIGHTS');
+          blocks.push(card(view, spec, 'projects', 'highlights'));
+          blocks.push(projectList(view));
+          blocks.push('## HALF-TIME');
+          blocks.push(keyValueTable(['STAGE', 'NOTE'], [
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## SQUAD');
+          blocks.push(card(view, spec, 'stack', 'squad'));
+          blocks.push(skills || 'No squad listed.');
+          blocks.push('## FAN POLL');
+          blocks.push(stats || 'Add a GitHub username to show the fan poll.');
+          blocks.push('## TOUCHLINE');
+          blocks.push(card(view, spec, 'connect', 'touchline'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        case 2:
+          blocks.push('## SCOREBOARD');
+          blocks.push(keyValueTable(['BOARD', 'READING'], [
+            ['CAPTAIN', `**${mdInline(view.name || view.displayName)}**`],
+            ['ROLE', view.role ? mdInline(view.role) : ''],
+            ['HANDLE', `@${mdInline(handle(view))}`],
+            ['FOCUS', view.now ? mdInline(view.now) : ''],
+            ['NEXT', view.next ? mdInline(view.next) : ''],
+            ['OPEN TO', view.openTo ? mdInline(view.openTo) : ''],
+          ]));
+          blocks.push('## PLAYBOOK');
+          blocks.push(card(view, spec, 'projects', 'playbook'));
+          blocks.push(view.projects.length ? projectsTable(view, ['PLAY', 'PURPOSE', 'PROGRESS']) : '- No plays yet.');
+          blocks.push('## THE CAPTAIN');
+          blocks.push(card(view, spec, 'about', 'captain'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## BOOT BAG');
+          blocks.push(card(view, spec, 'stack', 'boot bag'));
+          blocks.push(skills || 'No boots listed.');
+          blocks.push('## STATS SHEET');
+          blocks.push(stats || 'Add a GitHub username to show the stats sheet.');
+          blocks.push('## LOCKER ROOM');
+          blocks.push(card(view, spec, 'connect', 'locker room'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+        default:
+          blocks.push('## PRE-MATCH LINEUP');
+          blocks.push(card(view, spec, 'projects', 'lineup'));
+          blocks.push(view.projects.length ? projectsTable(view, ['POSITION', 'STRENGTH', 'PROGRESS']) : '- No lineup yet.');
+          blocks.push('## THE COACH');
+          blocks.push(card(view, spec, 'about', 'coach'));
+          if (view.bio) blocks.push(mdInline(view.bio));
+          blocks.push('## KICK-OFF');
+          blocks.push(statusTable(view, ['WHISTLE', 'TIME']));
+          blocks.push('## TRAINING KIT');
+          blocks.push(card(view, spec, 'stack', 'training kit'));
+          blocks.push(skills || 'No kit listed.');
+          blocks.push('## SEASON RECORD');
+          blocks.push(stats || 'Add a GitHub username to show the season record.');
+          blocks.push('## CLUB HOUSE');
+          blocks.push(card(view, spec, 'connect', 'club house'));
+          blocks.push(contacts || `GitHub: @${mdInline(handle(view))}`);
+          break;
+      }
+      if (game) blocks.push(game);
+      if (view.closing) blocks.push(`> ${mdInline(view.closing)}`);
+      break;
+    }
   }
 
   return blocks.join('\n\n') + '\n';

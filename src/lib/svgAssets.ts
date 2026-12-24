@@ -221,6 +221,80 @@ ${rail}`;
 <circle cx="${width - 96}" cy="116" r="7" fill="${p.accent2}"/>
 <g fill="${p.accent2}" opacity=".7"><rect x="56" y="${height - 62}" width="10" height="22"/><rect x="74" y="${height - 78}" width="10" height="38"/><rect x="92" y="${height - 54}" width="10" height="14"/><rect x="110" y="${height - 88}" width="10" height="48"/><rect x="128" y="${height - 68}" width="10" height="28"/></g>
 <line x1="180" y1="${height - 40}" x2="${width - 56}" y2="${height - 40}" stroke="${p.border}" stroke-width="2" stroke-dasharray="4 7"/>`;
+    case 'arcana':
+      return `${base}
+<circle cx="${width - 120}" cy="78" r="58" fill="none" stroke="${p.accent}" stroke-width="3"/>
+<circle cx="${width - 120}" cy="78" r="42" fill="${p.accent2}" opacity=".22"/>
+<g fill="${p.accent2}"><circle cx="${width - 210}" cy="54" r="5"/><circle cx="${width - 46}" cy="112" r="4"/><circle cx="${width - 198}" cy="132" r="3"/></g>
+<rect x="24" y="24" width="${width - 48}" height="${height - 48}" rx="20" fill="none" stroke="${p.border}" stroke-width="2"/>
+<path d="M60 ${height - 54}L${width - 300} ${height - 54}" stroke="${p.accent}" stroke-width="2" opacity=".5"/>
+<rect x="60" y="${height - 72}" width="90" height="10" fill="${p.accent2}"/>`;
+    case 'lab':
+      return `${base}
+<g stroke="${p.border}" stroke-width="1" opacity=".4"><path d="M0 80H${width}M0 160H${width}M0 240H${width}M160 0V${height}M320 0V${height}M480 0V${height}M640 0V${height}M800 0V${height}M960 0V${height}"/></g>
+<rect x="26" y="26" width="${width - 52}" height="${height - 52}" rx="16" fill="${p.panel}" stroke="${p.ink}" stroke-width="2"/>
+<path d="M${width - 140} 44V96L${width - 172} 148H${width - 108}L${width - 140} 96" fill="${p.accent}" opacity=".75" stroke="${p.ink}" stroke-width="3"/>
+<circle cx="${width - 160}" cy="64" r="5" fill="${p.accent2}"/><circle cx="${width - 130}" cy="82" r="4" fill="${p.accent2}"/>`;
+    case 'recipe':
+      return `${base}
+<rect x="24" y="24" width="${width - 48}" height="${height - 48}" rx="28" fill="${p.panel}" stroke="${p.ink}" stroke-width="3"/>
+<rect x="${width - 230}" y="24" width="150" height="44" rx="0 0 0 24" fill="${p.accent}" stroke="${p.ink}" stroke-width="3"/>
+<g stroke="${p.ink}" stroke-width="4" fill="none"><path d="M${width - 96} 52V92M${width - 106} 92V132M${width - 86} 92V132M${width - 76} 52C${width - 60} 64 ${width - 60} 84 ${width - 76} 96V132"/></g>
+<g fill="${p.accent2}"><circle cx="70" cy="${height - 62}" r="10"/><circle cx="100" cy="${height - 62}" r="10"/><circle cx="130" cy="${height - 62}" r="10"/></g>`;
+    case 'dojo':
+      return `${base}
+<circle cx="${width - 126}" cy="${Math.round(height / 2)}" r="74" fill="none" stroke="${p.accent}" stroke-width="10" stroke-dasharray="420 52" transform="rotate(-38 ${width - 126} ${Math.round(height / 2)})" opacity=".85"/>
+<rect x="${width - 70}" y="${height - 78}" width="38" height="38" rx="6" fill="${p.accent2}"/>
+<path d="M28 ${height - 48}H${width - 280}" stroke="${p.ink}" stroke-width="2" opacity=".45"/>
+<rect x="24" y="24" width="${width - 48}" height="${height - 48}" fill="none" stroke="${p.ink}" stroke-width="2" opacity=".35"/>`;
+    case 'harbor':
+      return `${base}
+<g fill="none" stroke="${p.accent}" stroke-width="3" opacity=".55"><path d="M30 ${height - 54}Q100 ${height - 88} 170 ${height - 54}T310 ${height - 54}T450 ${height - 54}"/><path d="M30 ${height - 34}Q100 ${height - 68} 170 ${height - 34}T310 ${height - 34}T450 ${height - 34}" opacity=".5"/></g>
+<circle cx="${width - 112}" cy="76" r="46" fill="${p.panel}" stroke="${p.ink}" stroke-width="4"/>
+<circle cx="${width - 112}" cy="76" r="30" fill="none" stroke="${p.accent2}" stroke-width="2"/>
+<path d="M${width - 112} 46V106M${width - 142} 76H${width - 82}" stroke="${p.accent2}" stroke-width="2"/>
+<rect x="24" y="24" width="${width - 48}" height="${height - 48}" fill="none" stroke="${p.border}" stroke-width="2"/>`;
+    case 'exhibit':
+      return `${base}
+<rect x="26" y="26" width="${width - 52}" height="${height - 52}" fill="${p.panel}" stroke="${p.ink}" stroke-width="2"/>
+<path d="M${width - 300} 26L${width - 220} ${height - 26}H${width - 80}L${width - 150} 26" fill="${p.accent}" opacity=".12"/>
+<rect x="${width - 260}" y="${height - 88}" width="140" height="46" fill="${p.accent2}"/>
+<line x1="${width - 240}" y1="${height - 70}" x2="${width - 140}" y2="${height - 70}" stroke="${p.bg}" stroke-width="3"/>
+<line x1="${width - 240}" y1="${height - 56}" x2="${width - 170}" y2="${height - 56}" stroke="${p.bg}" stroke-width="3"/>
+<rect x="60" y="60" width="84" height="84" fill="none" stroke="${p.ink}" stroke-width="3"/>
+<rect x="76" y="76" width="52" height="52" fill="${p.accent}"/>`;
+    case 'playbill':
+      return `${base}
+<path d="M24 0H${Math.round(width * 0.22)}C${Math.round(width * 0.16)} 80 ${Math.round(width * 0.22)} 160 100 ${height}H24Z" fill="${p.accent}" opacity=".75"/>
+<path d="M${width - 24} 0H${width - Math.round(width * 0.22)}C${width - Math.round(width * 0.16)} 80 ${width - Math.round(width * 0.22)} 160 ${width - 100} ${height}H${width - 24}Z" fill="${p.accent}" opacity=".75"/>
+<path d="M${Math.round(width * 0.36)} 0L${Math.round(width * 0.2)} ${height}H${Math.round(width * 0.8)}L${Math.round(width * 0.64)} 0Z" fill="${p.accent2}" opacity=".1"/>
+<rect x="22" y="22" width="${width - 44}" height="${height - 44}" fill="none" stroke="${p.ink}" stroke-width="3"/>
+<ellipse cx="${Math.round(width / 2)}" cy="${height - 18}" rx="220" ry="10" fill="${p.accent2}" opacity=".5"/>`;
+    case 'training':
+      return `${base}
+<rect x="24" y="24" width="${width - 48}" height="${height - 48}" rx="18" fill="${p.panel}" stroke="${p.border}" stroke-width="2"/>
+<g stroke="${p.ink}" stroke-width="8" stroke-linecap="round"><line x1="${width - 250}" y1="66" x2="${width - 86}" y2="66"/></g>
+<g fill="${p.accent}"><rect x="${width - 286}" y="46" width="20" height="40" rx="5"/><rect x="${width - 70}" y="46" width="20" height="40" rx="5"/></g>
+<g fill="${p.accent2}"><rect x="60" y="${height - 66}" width="16" height="34"/><rect x="84" y="${height - 86}" width="16" height="54"/><rect x="108" y="${height - 56}" width="16" height="24"/><rect x="132" y="${height - 96}" width="16" height="64"/></g>`;
+    case 'library':
+      return `${base}
+<rect x="24" y="24" width="${width - 48}" height="${height - 48}" fill="none" stroke="${p.ink}" stroke-width="2"/>
+<g stroke="${p.ink}" stroke-width="3"><line x1="${width - 260}" y1="${height - 44}" x2="${width - 260}" y2="56"/><line x1="${width - 206}" y1="${height - 44}" x2="${width - 206}" y2="56"/><line x1="${width - 150}" y1="${height - 44}" x2="${width - 150}" y2="56"/><line x1="${width - 94}" y1="${height - 44}" x2="${width - 94}" y2="56"/></g>
+<rect x="${width - 252}" y="104" width="38" height="${height - 148}" fill="${p.accent}" opacity=".8"/>
+<rect x="${width - 198}" y="80" width="38" height="${height - 124}" fill="${p.accent2}" opacity=".8"/>
+<rect x="${width - 142}" y="120" width="38" height="${height - 164}" fill="${p.accent}" opacity=".55"/>
+<rect x="60" y="${height - 88}" width="140" height="48" fill="${p.panel}" stroke="${p.ink}" stroke-width="2"/>
+<line x1="60" y1="${height - 74}" x2="200" y2="${height - 74}" stroke="${p.accent}" stroke-width="3"/>`;
+    case 'arena':
+      return `${base}
+<rect x="24" y="24" width="${width - 48}" height="${height - 48}" rx="16" fill="none" stroke="${p.ink}" stroke-width="3"/>
+<path d="M${Math.round(width / 2)} 24V${height - 24}" stroke="${p.accent}" stroke-width="2" opacity=".45"/>
+<circle cx="${Math.round(width / 2)}" cy="${Math.round(height / 2)}" r="62" fill="none" stroke="${p.accent}" stroke-width="3" opacity=".55"/>
+<rect x="${width - 256}" y="48" width="176" height="66" rx="8" fill="${p.panel}" stroke="${p.ink}" stroke-width="3"/>
+<rect x="${width - 238}" y="64" width="44" height="30" rx="4" fill="${p.accent}"/>
+<rect x="${width - 182}" y="64" width="44" height="30" rx="4" fill="${p.accent2}"/>
+<rect x="${width - 126}" y="64" width="28" height="30" rx="4" fill="${p.border}"/>
+<g fill="${p.accent2}"><rect x="70" y="${height - 62}" width="46" height="14" rx="3"/><rect x="126" y="${height - 76}" width="46" height="14" rx="3"/><rect x="182" y="${height - 50}" width="46" height="14" rx="3"/></g>`;
   }
 }
 

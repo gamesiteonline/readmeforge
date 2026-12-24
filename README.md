@@ -1,4 +1,4 @@
-# ReadmeForge
+# ReadmeForge Studio 2.0
 
 ReadmeForge is a public, single-page GitHub profile README builder. Pick a complete theme, edit your story, watch the README update live, then copy or download a GitHub-safe `README.md`. No login. No backend. Everything runs in the browser.
 
@@ -9,20 +9,20 @@ Fahad Mohamed's profile is loaded as the starting example. Cosmic Void stays the
 ## What is in the app
 
 - **Editor:** display name, GitHub username, big title line, role, bio, email, website, GitHub URL, optional X and LinkedIn URLs, skills, projects (name, description, link, optional progress), Now / Next / Open to lines, closing line, Game Site Online section, and the SVG asset base URL.
-- **100 complete themes:** 6 hand-built classic themes (Cosmic Void, Brutalist, Terminal, Editorial, Botanical, Neon Arcade) plus 94 layout themes built from 27 layout families and 94 palette/type packs.
+- **100 refreshed themes:** 6 hand-built classic themes (Cosmic Void, Brutalist, Terminal, Editorial, Botanical, Neon Arcade) plus 94 layout themes built from 27 layout families and 94 palette/type packs.
 - **Layout families:** Blueprint, Pixel Quest, Film Noir, Solar, Neubrutalism, Split, Timeline, Mosaic, Zine, Minimal, Resume, Dashboard, Magazine, Ticket, Atlas, Newspaper, Signal, Arcana, Lab Notes, Recipe Card, Dojo, Harbor Log, Exhibit, Playbill, Training Log, Library Card, and Arena. Each family changes the document structure, headings, tables, and section order, not only the colors. Themes that share a family use different structural variants: work-first, profile-first, dossier, interview, programme, field log, column, broadcast schedule, card spread, experiment log, recipe method, training forms, catalogue card, match report, and more. Every family has two to four palettes/style packs.
 - **Named themes include:** Blueprint, Blueprint Light, Pixel Quest, Pixel Dungeon, Pixel Sunset, Film Noir, Film Noir Sepia, Solar, Solar Grove, Neubrutalism, Neubrutalism Candy, Neubrutalism Mint, Split Slate, Split Paper, Split Plum, Milestone, Roadmap, Timeline Mono, Mosaic Indigo, Mosaic Clay, Mosaic Cream, Zine Riot, Zine Acid, Minimal Ink, Minimal Sage, Minimal Night, Resume, Resume Mono, Resume Slate, Resume Sage, Pulse, Pulse Slate, Pulse Amber, Pulse Mint, Cover Story, Cover Story Night, Cover Story Press, Cover Story Olive, Boarding Pass, Backstage Pass, Festival Pass, Day Pass, Field Atlas, Field Atlas Night, Field Atlas Ember, Field Atlas Moss, Broadsheet, Broadsheet Night, Broadsheet Wire, Broadsheet Sepia, Signal, Signal Tape, Signal Night, Signal Mint, Arcana, Arcana Rose, Arcana Bone, Arcana Night, Lab Notes, Lab Notes Dark, Lab Notes Mint, Lab Notes Amber, Recipe Card, Recipe Card Night, Recipe Card Herb, Recipe Card Chili, Dojo, Dojo Night, Dojo Ember, Dojo Jade, Harbor Log, Harbor Log Night, Harbor Log Dusk, Harbor Log Chart, Exhibit, Exhibit Night, Exhibit Sand, Exhibit Rose, Playbill, Playbill Night, Playbill Gold, Playbill Rose, Training Log, Training Log Lime, Training Log Coral, Training Log Night, Library Card, Library Card Night, Library Card Green, Library Card Blue, Matchday, Matchday Night, Matchday Sky, and Matchday Red.
 - **Large-library picker:** search the theme dock by name, mood, or family, filter with the family menu, and use the gallery search plus family filters. The gallery renders posters lazily and memoizes cards for speed on desktop and mobile.
-- **Live preview:** updates as you type. A Markdown tab shows the raw file.
-- **Actions:** Copy README.md, Download .md, Load Fahad's example, and Download SVG kit (layout themes).
-- **No storage:** the profile lives in page state only. Nothing is uploaded or tracked.
+- **Live preview:** updates as you type; compare studio styling against a GitHub-style renderer and simulate phone-width preview. Markdown tab shows the raw file. Actual GitHub appearance and remote cards are controlled by GitHub and third parties.
+- **Actions:** New blank, restore the sample, save/forget an on-device draft, import/export JSON, copy or download Markdown, download SVG artwork, and export a complete ZIP containing README.md, all required local assets and installation notes.
+- **Local workspace:** the editor stays in memory by default. Save a draft explicitly in local storage, clear it whenever you wish, or import/export an editable JSON profile. Favorites remain on this browser. No account or app backend. Third-party image services receive the public username or badge parameters required to render their cards.
 - **No fake content:** there are no invented users, testimonials, or stats. GitHub stats come from live cards for the username you enter.
 
 ## SVG image assets
 
 CSS does not work in a GitHub README. Layout themes solve this with real SVG files that carry their visual style: thick borders, hard offset shadows, bold color blocks, rounded cards, blueprint grids, film frames, and more. The SVGs use system fonts only, so they render on github.com without web fonts.
 
-Each layout theme generates five SVG files:
+Each classic theme now includes an original SVG cover. Each layout theme generates five newly redesigned SVG files:
 
 ```text
 assets/readme/<theme>-banner.svg
@@ -35,7 +35,7 @@ assets/readme/<theme>-connect.svg
 1. Pick a layout theme in the studio.
 2. Click **SVG kit** in the preview panel. The downloaded zip contains the `assets/readme/` folder with all five SVG files.
 3. Commit that folder to your profile repository (`<user>/<user>`) on branch `main`.
-4. The README points to each file by raw GitHub URL. The default base URL is:
+4. Alternatively, download the complete kit and upload README.md plus the whole assets/readme directory together. The README points to each file by raw GitHub URL. The default base URL is:
 
 ```text
 https://raw.githubusercontent.com/<user>/<user>/main/assets/readme/

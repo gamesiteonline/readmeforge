@@ -8,7 +8,7 @@ ReadmeForge is a browser-based design engine for GitHub profile and repository R
 
 ## What's new
 
-**3.3 Liquid Glass-inspired materials:** A full web-native material system with reflective edges, adaptive translucent navigation, rounded floating controls, original glass artwork, layered studio surfaces, and selectable Liquid Glass, Clear Glass and Solid preferences. Reduced motion, reduced transparency, high contrast and browsers without backdrop filtering have comfortable fallbacks. These materials belong to the editor, not exported GitHub Markdown. Inspired by [Apple materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials).
+**3.3 Liquid Glass-inspired materials:** A full web-native material system with reflective edges, adaptive translucent navigation, rounded floating controls, original glass artwork, layered studio surfaces, and a consistent Liquid Glass appearance across the gallery and Studio. Reduced motion, reduced transparency, high contrast and browsers without backdrop filtering have comfortable fallbacks. These materials belong to the editor, not exported GitHub Markdown. Inspired by [Apple materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials).
 
 **3.2 design system:** System, light and dark website appearance, independent GitHub preview controls, a desktop/mobile preview switch, full-layout gallery thumbnails and a design-resource center with direct Studio shortcuts. Inspired by Apple’s [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/), using original READMEForge graphics and UI.
 
